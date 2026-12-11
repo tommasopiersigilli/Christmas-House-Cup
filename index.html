@@ -663,27 +663,43 @@
         /* =========================================================
            1. CONFIGURAZIONE FIREBASE & STATO APPLICAZIONE
         ========================================================= */
-        const FIREBASE_CONFIG = {
-            databaseURL: "https://natale-ad-hogwarts-default-rtdb.firebaseio.com"
-        };
+        const FIREBASE_URLS = [
+            "https://natale-ad-hogwarts-default-rtdb.europe-west1.firebasedatabase.app",
+            "https://natale-ad-hogwarts-default-rtdb.firebaseio.com"
+        ];
 
         let db = null;
         let firebaseConnected = false;
 
-        try {
-            if (typeof firebase !== 'undefined') {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(FIREBASE_CONFIG);
-                }
-                db = firebase.database();
-                db.ref('.info/connected').on('value', (snap) => {
-                    firebaseConnected = !!snap.val();
-                    updateDbBadge();
+        function initFirebase(urlIndex = 0) {
+            try {
+                if (typeof firebase === 'undefined') return;
+                const appName = 'hogwartsApp_' + urlIndex;
+                const existing = firebase.apps.find(a => a.name === appName);
+                const app = existing || firebase.initializeApp({ databaseURL: FIREBASE_URLS[urlIndex] }, appName);
+                const candidateDb = app.database();
+
+                candidateDb.ref('.info/connected').on('value', (snap) => {
+                    if (snap.val() === true) {
+                        db = candidateDb;
+                        firebaseConnected = true;
+                        updateDbBadge();
+                        if (session && session.roomCode) {
+                            subscribeToRoom(session.roomCode);
+                        }
+                    } else if (urlIndex === 0 && !firebaseConnected) {
+                        initFirebase(1);
+                    }
                 });
+
+                if (!db) db = candidateDb;
+            } catch (err) {
+                console.warn("Firebase init fallback:", err);
+                if (urlIndex === 0) initFirebase(1);
             }
-        } catch (err) {
-            console.warn("Firebase init fallback:", err);
         }
+
+        initFirebase(0);
 
         function updateDbBadge() {
             const badge = document.getElementById('db-status-badge');
@@ -694,7 +710,7 @@
                 text.textContent = "Firebase Live Connesso";
             } else {
                 badge.className = "inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold bg-amber-950/85 border border-amber-500/40 text-amber-300 shadow";
-                text.textContent = "Modalità Locale / Sync Pronta";
+                text.textContent = "Connessione al Cloud...";
             }
         }
 
@@ -1112,12 +1128,14 @@
                     }
 
                     let fetched = null;
+                    let dbError = null;
                     if (db) {
                         try {
-                            const snap = await withTimeout(db.ref('rooms/' + roomCode).once('value'), 3500);
+                            const snap = await withTimeout(db.ref('rooms/' + roomCode).once('value'), 6000);
                             fetched = snap.val();
                         } catch (err) {
-                            console.warn("Lettura Firebase timeout:", err.message);
+                            dbError = err;
+                            console.warn("Lettura Firebase errore/timeout:", err.message);
                         }
                     }
                     if (!fetched) {
@@ -1125,7 +1143,10 @@
                     }
 
                     if (!fetched) {
-                        showToast(currentLang === 'en' ? "Room not found! Check the code." : "Stanza non trovata! Controlla il codice.");
+                        const errMsg = dbError
+                            ? (currentLang === 'en' ? "Connection error to Firebase. Check internet!" : "Errore di connessione al database. Controlla internet!")
+                            : (currentLang === 'en' ? "Room not found! Check the code." : "Stanza non trovata! Controlla il codice.");
+                        showToast(errMsg);
                         btn.disabled = false;
                         label.textContent = origText;
                         return;
