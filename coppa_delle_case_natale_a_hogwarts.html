@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coppa delle Case - Natale a Hogwarts</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (Hogwarts) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Firebase Compat SDK (App + Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --hogwarts-gold: #f59e0b;
+            --hogwarts-gold-light: #fde68a;
+            --hogwarts-night: #070b19;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(ellipse at top, rgba(245, 158, 11, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at center, #121b38 0%, #080d20 65%, #040610 100%);
+            color: #f8fafc;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-hogwarts {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* Ottimizzazione Mobile Touch & No Zoom iOS */
+        input[type="text"],
+        input[type="search"],
+        select,
+        textarea {
+            font-size: 16px;
+        }
+
+        button,
+        select,
+        [role="button"] {
+            touch-action: manipulation;
+        }
+
+        .safe-app-container {
+            padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .safe-bottom-nav {
+            padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* Cornice Pergamena Magica / Velluto Notte & Oro */
+        .parchment-box {
+            background: linear-gradient(155deg, rgba(20, 29, 58, 0.92) 0%, rgba(10, 15, 34, 0.96) 100%);
+            backdrop-filter: blur(12px);
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(253, 230, 138, 0.18);
+        }
+
+        .gold-glow {
+            box-shadow:
+                0 0 24px rgba(245, 158, 11, 0.2),
+                0 10px 30px rgba(0, 0, 0, 0.6),
+                inset 0 0 18px rgba(251, 191, 36, 0.07);
+        }
+
+        @keyframes floatMagic {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: floatMagic 4s ease-in-out infinite;
+        }
+
+        @keyframes shimmerGold {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .gold-shimmer-text {
+            background: linear-gradient(90deg, #fde68a 0%, #f59e0b 35%, #fffbeb 50%, #f59e0b 65%, #fde68a 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerGold 5s linear infinite;
+        }
+
+        /* Clessidre Incantate delle Quattro Casate */
+        .hourglass-frame {
+            position: relative;
+            width: 54px;
+            height: 102px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hourglass-cap {
+            width: 62px;
+            height: 9px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #78350f, #fbbf24, #b45309, #fef3c7, #78350f);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 8px rgba(251, 191, 36, 0.35);
+            z-index: 3;
+        }
+
+        .hourglass-pillar-left,
+        .hourglass-pillar-right {
+            position: absolute;
+            top: 7px;
+            bottom: 7px;
+            width: 2px;
+            background: linear-gradient(180deg, #fbbf24, #92400e, #fbbf24);
+            opacity: 0.75;
+            z-index: 2;
+        }
+        .hourglass-pillar-left { left: 4px; }
+        .hourglass-pillar-right { right: 4px; }
+
+        .hourglass-glass {
+            position: relative;
+            width: 44px;
+            height: 84px;
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 1.5px solid rgba(253, 230, 138, 0.45);
+            border-right: 1.5px solid rgba(253, 230, 138, 0.45);
+            clip-path: polygon(0% 0%, 100% 0%, 61% 50%, 100% 100%, 0% 100%, 39% 50%);
+            overflow: hidden;
+            box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.16);
+        }
+
+        @media (min-width: 390px) {
+            .hourglass-frame {
+                width: 60px;
+                height: 114px;
+            }
+            .hourglass-cap {
+                width: 68px;
+                height: 10px;
+            }
+            .hourglass-glass {
+                width: 50px;
+                height: 94px;
+            }
+        }
+
+        .hourglass-gems {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            transition: height 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background-image:
+                radial-gradient(circle at 28% 25%, rgba(255, 255, 255, 0.55) 1.2px, transparent 2px),
+                radial-gradient(circle at 72% 45%, rgba(255, 255, 255, 0.45) 1.5px, transparent 2.5px),
+                radial-gradient(circle at 45% 75%, rgba(255, 255, 255, 0.5) 1.2px, transparent 2px);
+            background-size: 14px 14px;
+        }
+
+        /* Scintilla bacchetta al tocco */
+        .wand-spark {
+            position: fixed;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #fffbeb 0%, #fbbf24 55%, transparent 100%);
+            box-shadow: 0 0 12px #fbbf24, 0 0 22px #f59e0b;
+            transform: translate(-50%, -50%);
+            animation: sparkBurst 0.65s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes sparkBurst {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+            60% { opacity: 0.9; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.4), calc(-50% + var(--dy) * 1.4)) scale(0.2); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Canvas Sfondo Polvere di Stelle & Neve Incantata -->
+    <canvas id="stardust-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- =========================================================
+         SCHERMATA 1: PORTALE D'INGRESSO A HOGWARTS
+    ========================================================== -->
+    <div id="screen-auth" class="relative z-10 min-h-dvh flex flex-col justify-center px-4 py-6 max-w-md mx-auto">
+        <!-- Badge Connessione & Guida -->
+        <div class="flex items-center justify-between mb-4">
+            <div id="db-status-badge" class="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold bg-emerald-950/85 border border-emerald-500/40 text-emerald-300 shadow">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="db-status-text">Firebase Live Connesso</span>
+            </div>
+            <button type="button" onclick="openTutorial()" class="w-10 h-10 rounded-full parchment-box border border-amber-400/50 text-amber-300 flex items-center justify-center hover:bg-amber-500/20 active:scale-95 transition" title="Guida Magica">
+                <i class="fa-solid fa-hat-wizard text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Stemma & Titolo Hogwarts -->
+        <div class="text-center mb-5 animate-float">
+            <div class="relative w-20 h-20 mx-auto mb-3">
+                <div class="absolute inset-0 rounded-full bg-amber-400/25 blur-md"></div>
+                <div class="relative w-full h-full rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-900 p-0.5 shadow-2xl gold-glow">
+                    <div class="w-full h-full rounded-full bg-slate-950 flex flex-col items-center justify-center border border-amber-300/40">
+                        <i class="fa-solid fa-hat-wizard text-2xl text-amber-300"></i>
+                        <span class="font-hogwarts text-[9px] tracking-widest text-amber-200/80 mt-0.5">HOGWARTS</span>
+                    </div>
+                </div>
+            </div>
+            <h1 class="font-hogwarts text-2xl sm:text-3xl font-black gold-shimmer-text drop-shadow">
+                <span data-i18n="appTitle">Coppa delle Case</span>
+            </h1>
+            <p class="font-hogwarts text-xs uppercase tracking-[0.22em] text-amber-300/90 mt-1 font-bold">
+                ✦ <span data-i18n="appSubtitle">Natale a Hogwarts</span> ✦
+            </p>
+        </div>
+
+        <!-- Pergamena di Accesso -->
+        <div class="parchment-box rounded-3xl p-4 sm:p-5 border border-amber-400/40 gold-glow">
+            <!-- Switch Crea / Entra -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/90 rounded-2xl border border-amber-500/30 mb-4">
+                <button type="button" id="auth-tab-create" onclick="switchAuthMode('create')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow">
+                    <i class="fa-solid fa-wand-sparkles mr-1"></i> <span data-i18n="createCompBtn">Crea Torneo</span>
+                </button>
+                <button type="button" id="auth-tab-join" onclick="switchAuthMode('join')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300">
+                    <i class="fa-solid fa-door-open mr-1"></i> <span data-i18n="joinRoomBtn">Entra in Stanza</span>
+                </button>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <!-- Nome Competizione -->
+                <div id="field-comp-name">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="compNameLabel">Nome del Torneo</span>
+                    </label>
+                    <input type="text" id="input-comp-name" placeholder="Es. Natale a Hogwarts 2026" class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- Codice Stanza -->
+                <div id="field-room-code" class="hidden">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="roomCodeLabel">Codice Stanza (5 lettere)</span>
+                    </label>
+                    <input type="text" id="input-room-code" maxlength="6" autocapitalize="characters" autocorrect="off" placeholder="ES. HOG26" class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-amber-200 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- Nome Giocatore -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="playerNameLabel">Il Tuo Nome Mago / Strega</span>
+                    </label>
+                    <input type="text" id="input-player-name" required autocapitalize="words" placeholder="Es. Harry, Hermione, Marco..." class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- Cappello Parlante: Scelta Casata -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-2">
+                        <span data-i18n="chooseHouseLabel">Cappello Parlante • Scegli la Casata</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2" id="house-selector-grid"></div>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-black text-sm shadow-xl hover:brightness-110 active:scale-[0.98] transition mt-2">
+                    <i class="fa-solid fa-hat-wizard mr-1.5"></i> <span id="auth-submit-label">Inizia la Coppa delle Case</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SCHERMATA 2: SALA GRANDE DI HOGWARTS (APP PRINCIPALE)
+    ========================================================== -->
+    <div id="screen-app" class="relative z-10 hidden max-w-lg mx-auto px-3 safe-app-container">
+
+        <!-- Header Sala Grande -->
+        <header class="parchment-box rounded-2xl p-3 border border-amber-400/35 mb-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-sparkles text-amber-400 text-xs shrink-0"></i>
+                    <h1 id="header-comp-name" class="font-hogwarts text-sm sm:text-base font-extrabold text-amber-200 truncate">Natale a Hogwarts</h1>
+                    <span id="admin-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/25 border border-amber-400/50 text-amber-300 shrink-0">Admin</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    <button type="button" onclick="copyRoomCode()" class="min-h-[30px] inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-200 bg-slate-950/85 px-2.5 py-1 rounded-lg border border-amber-500/30 hover:border-amber-400 active:scale-95">
+                        <span>CODICE: <strong id="header-room-code" class="text-amber-300">-----</strong></span>
+                        <i class="fa-regular fa-copy text-[11px] text-amber-400"></i>
+                    </button>
+                    <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="Sincronizzato Live"></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openTutorial()" class="w-10 h-10 rounded-xl bg-slate-950/85 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xs hover:bg-amber-500/20 active:scale-95" title="Guida">
+                    <i class="fa-solid fa-question"></i>
+                </button>
+                <button type="button" onclick="leaveRoom()" class="w-10 h-10 rounded-xl bg-slate-950/85 border border-rose-500/35 text-rose-300 flex items-center justify-center text-xs hover:bg-rose-500/20 active:scale-95" title="Cambia Stanza">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra Giorni & Prefetto del Giorno -->
+        <section class="parchment-box rounded-2xl p-3 border border-amber-400/30 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="days-pills-container"></div>
+                <button type="button" id="btn-add-day" onclick="addNewDay()" class="min-h-[36px] shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 text-xs font-bold hover:bg-amber-500/30 active:scale-95 transition">
+                    <i class="fa-solid fa-plus mr-1"></i><span data-i18n="addDayBtn">Giorno</span>
+                </button>
+            </div>
+
+            <!-- Nomina Prefetto -->
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-amber-500/20">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400/25 to-yellow-700/25 border border-amber-400/45 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-amber-200 truncate" data-i18n="prefectLabel">Prefetto del Giorno (x2)</div>
+                        <div class="text-[11px] text-slate-400 truncate" data-i18n="prefectSub">1 sola volta in tutto il torneo</div>
+                    </div>
+                </div>
+                <select id="select-prefect" onchange="setDayPrefect(this.value)" class="max-w-[165px] min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-500/35 text-amber-200 font-semibold focus:outline-none"></select>
+            </div>
+        </section>
+
+        <!-- =====================================================
+             TAB 1: CLESSIDRE INCANTATE + DOMANDA DEL GIORNO
+        ====================================================== -->
+        <div id="tab-hourglasses" class="space-y-3">
+            <!-- Le 4 Clessidre delle Casate -->
+            <div class="parchment-box rounded-3xl p-3.5 sm:p-4 border border-amber-400/40 gold-glow">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="font-hogwarts text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-hourglass-half text-amber-400"></i>
+                        <span data-i18n="houseCupStandings">Clessidre delle Casate</span>
+                    </h2>
+                    <span id="leader-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 truncate max-w-[145px]">
+                        In testa: —
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1" id="hourglasses-grid"></div>
+            </div>
+
+            <!-- Pergamena Domanda del Giorno (appena pubblicata dall'Admin) -->
+            <div id="hourglass-daily-question-box" class="hidden parchment-box rounded-2xl p-3.5 sm:p-4 border border-sky-400/45 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-hogwarts font-extrabold text-sky-300">
+                        <i class="fa-solid fa-scroll text-amber-300"></i>
+                        <span data-i18n="dailyQuestionTitle">Domanda del Giorno</span>
+                    </span>
+                    <span id="hdq-day-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35">Giorno 1</span>
+                </div>
+                <p id="hdq-question-text" class="text-sm text-amber-100 font-medium bg-slate-950/80 p-3 rounded-xl border border-amber-500/30 mb-3 leading-relaxed"></p>
+
+                <div id="hdq-answer-form-area">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="hdq-player-answer-input" placeholder="Scrivi qui la tua risposta magica..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/40 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="submitPlayerDailyAnswer()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 active:scale-95 shrink-0">
+                            <i class="fa-solid fa-feather-pointed mr-1"></i><span data-i18n="sendAnswerBtn">Invia Risposta</span>
+                        </button>
+                    </div>
+                    <p id="hdq-my-status" class="text-xs text-emerald-300 mt-2 hidden"></p>
+                </div>
+                <div id="hdq-closed-notice" class="hidden text-xs text-amber-300/90 italic bg-amber-950/45 px-3 py-2.5 rounded-xl border border-amber-500/30">
+                    <i class="fa-solid fa-lock mr-1"></i> <span data-i18n="questionEvaluatedNotice">Risposte valutate dall'Admin! I punti sono stati accreditati alle Clessidre.</span>
+                </div>
+            </div>
+
+            <!-- Tessera Personale & Termina Competizione -->
+            <div class="parchment-box rounded-2xl p-3 border border-amber-400/30 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="me-house-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg border border-amber-400/45 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate" id="me-name-display">—</div>
+                        <div class="text-xs text-amber-300 font-bold" id="me-points-display">0 pt</div>
+                    </div>
+                </div>
+                <button type="button" onclick="openSummaryModal()" class="min-h-[42px] px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/30 to-yellow-600/30 border border-amber-400/55 text-amber-200 text-xs font-hogwarts font-extrabold hover:bg-amber-500/40 active:scale-95 transition shrink-0">
+                    <i class="fa-solid fa-trophy text-amber-300 mr-1"></i><span data-i18n="endCompBtn">Termina Competizione</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 2: ASSEGNA PUNTI (BONUS / MALUS / LEZIONI / DOMANDA)
+        ====================================================== -->
+        <div id="tab-assign" class="hidden space-y-3">
+            <div class="grid grid-cols-4 gap-1 p-1 parchment-box rounded-2xl border border-amber-400/30">
+                <button type="button" onclick="switchAssignSubtab('bonus')" id="subtab-btn-bonus" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
+                    <i class="fa-solid fa-star block mb-0.5 text-xs"></i><span data-i18n="tabBonus">Bonus</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('malus')" id="subtab-btn-malus" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-rose-300">
+                    <i class="fa-solid fa-skull block mb-0.5 text-xs"></i><span data-i18n="tabMalus">Malus</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('lessons')" id="subtab-btn-lessons" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-sky-300">
+                    <i class="fa-solid fa-book-sparkles block mb-0.5 text-xs"></i><span data-i18n="tabLessons">Lezioni</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('question')" id="subtab-btn-question" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-300">
+                    <i class="fa-solid fa-scroll block mb-0.5 text-xs"></i><span data-i18n="tabQuestion">Domanda</span>
+                </button>
+            </div>
+
+            <!-- BONUS -->
+            <div id="assign-panel-bonus" class="parchment-box rounded-2xl p-4 border border-emerald-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-emerald-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sparkles"></i> <span data-i18n="assignBonusTitle">Assegna Bonus</span>
+                </h3>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectStudentLabel">Studente</label>
+                    <select id="bonus-player-select" onchange="updateBonusPreview()" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-white focus:outline-none"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectDeedLabel">Impresa / Attività</label>
+                    <div id="bonus-items-grid" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
+                </div>
+                <div id="bonus-multiplier-info" class="text-xs bg-emerald-950/55 border border-emerald-500/35 rounded-xl p-3 text-emerald-200 flex items-center justify-between">
+                    <span>Totale calcolato:</span>
+                    <strong id="bonus-calculated-pts" class="text-sm text-emerald-300">+15 pt</strong>
+                </div>
+                <button type="button" onclick="submitBonus()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-600 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> <span data-i18n="confirmBonusBtn">Assegna Bonus</span>
+                </button>
+            </div>
+
+            <!-- MALUS -->
+            <div id="assign-panel-malus" class="hidden parchment-box rounded-2xl p-4 border border-rose-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-rose-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt"></i> <span data-i18n="assignMalusTitle">Assegna Malus</span>
+                </h3>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectStudentLabel">Studente</label>
+                    <select id="malus-player-select" onchange="updateMalusPreview()" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-white focus:outline-none"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectInfractionLabel">Infrazione</label>
+                    <div id="malus-items-grid" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
+                </div>
+                <div class="text-xs bg-rose-950/55 border border-rose-500/35 rounded-xl p-3 text-rose-200 flex items-center justify-between">
+                    <span>Penalità calcolata:</span>
+                    <strong id="malus-calculated-pts" class="text-sm text-rose-300">-10 pt</strong>
+                </div>
+                <button type="button" onclick="submitMalus()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-rose-500 to-red-700 text-white font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-gavel mr-1"></i> <span data-i18n="confirmMalusBtn">Registra Malus</span>
+                </button>
+            </div>
+
+            <!-- LEZIONI -->
+            <div id="assign-panel-lessons" class="hidden parchment-box rounded-2xl p-4 border border-sky-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-hat-wizard"></i> <span data-i18n="assignLessonTitle">Risultati Lezione di Hogwarts</span>
+                </h3>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonSubjectLabel">Materia</label>
+                    <div id="lesson-subjects-grid" class="grid grid-cols-1 gap-2"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonHouseLabel">Casata Partecipante</label>
+                    <div id="lesson-houses-grid" class="grid grid-cols-2 gap-2"></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonRankLabel">Posizione di Arrivo</label>
+                    <div class="grid grid-cols-4 gap-1.5" id="lesson-rank-buttons">
+                        <button type="button" onclick="selectLessonRank(1)" data-rank="1" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-amber-400 bg-amber-500/25 text-amber-200 text-xs font-bold">1° (+50)</button>
+                        <button type="button" onclick="selectLessonRank(2)" data-rank="2" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">2° (+30)</button>
+                        <button type="button" onclick="selectLessonRank(3)" data-rank="3" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">3° (+15)</button>
+                        <button type="button" onclick="selectLessonRank(4)" data-rank="4" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">4° (+5)</button>
+                    </div>
+                </div>
+                <button type="button" onclick="submitLessonResult()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-award mr-1"></i> <span data-i18n="confirmLessonBtn">Registra Piazzamento Lezione</span>
+                </button>
+            </div>
+
+            <!-- DOMANDA DEL GIORNO (GESTIONE ADMIN) -->
+            <div id="assign-panel-question" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/35 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-hogwarts text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scroll"></i> <span data-i18n="dailyQuestionAdminTitle">Domanda del Giorno</span>
+                    </h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Corvonero x2 (+20 pt)</span>
+                </div>
+
+                <!-- Box Pubblicazione Admin -->
+                <div id="admin-question-publisher" class="space-y-2 bg-slate-950/75 p-3 rounded-xl border border-amber-500/25">
+                    <label class="block text-xs font-bold text-amber-200" data-i18n="publishQuestionLabel">Testo della Domanda (Solo Admin)</label>
+                    <textarea id="admin-question-input" rows="2" placeholder="Scrivi la domanda di oggi..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+                    <button type="button" onclick="publishDailyQuestion()" class="w-full min-h-[42px] py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+                        <i class="fa-solid fa-feather-pointed mr-1"></i> <span data-i18n="publishQuestionBtn">Pubblica Domanda per Oggi</span>
+                    </button>
+                </div>
+
+                <div id="non-admin-question-notice" class="hidden text-xs text-slate-300 bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+                    <span data-i18n="nonAdminQuestionInfo">Puoi rispondere alla Domanda del Giorno direttamente dalla scheda Clessidre. Qui vedi lo stato della valutazione dell'Admin.</span>
+                </div>
+
+                <!-- Area Valutazione Risposte per Casata -->
+                <div id="question-evaluation-container" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 3: CLASSIFICA STUDENTI & CASATE
+        ====================================================== -->
+        <div id="tab-leaderboard" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35">
+                <h2 class="font-hogwarts text-sm font-bold text-amber-300 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ranking-star"></i> <span data-i18n="studentsRankingTitle">Classifica Studenti di Hogwarts</span>
+                </h2>
+                <div id="students-leaderboard-list" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 4: REGISTRO INCANTATO DEI MOVIMENTI
+        ====================================================== -->
+        <div id="tab-log" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-hogwarts text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scroll"></i> <span data-i18n="activityLogTitle">Pergamena dei Punti</span>
+                    </h2>
+                    <span id="log-count-badge" class="text-[11px] text-slate-400 font-semibold">0 movimenti</span>
+                </div>
+                <div id="activity-log-list" class="space-y-2 max-h-[64vh] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 5: REGOLAMENTO UFFICIALE & SELETTORE LINGUA
+        ====================================================== -->
+        <div id="tab-rules" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35 space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-500/25">
+                    <h2 class="font-hogwarts text-sm font-bold text-amber-300">
+                        <i class="fa-solid fa-book-open mr-1.5"></i><span data-i18n="rulesArticle1Title">Articolo I — Il Sistema dei Punti</span>
+                    </h2>
+                    <!-- Switch Lingua IT / EN -->
+                    <div class="inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-amber-500/35 shrink-0">
+                        <button type="button" id="lang-btn-it" onclick="setLanguage('it')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950">🇮🇹 IT</button>
+                        <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300">🇬🇧 EN</button>
+                    </div>
+                </div>
+
+                <div id="rules-content-body" class="space-y-3 text-xs text-slate-200 leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         BARRA DI NAVIGAZIONE INFERIORE HOGWARTS
+    ========================================================== -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-amber-400/35 px-2 pt-1.5 safe-bottom-nav">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+            <button type="button" onclick="switchTab('hourglasses')" id="nav-hourglasses" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-500/15">
+                <i class="fa-solid fa-hourglass-half text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navHourglasses">Clessidre</span>
+            </button>
+            <button type="button" onclick="switchTab('assign')" id="nav-assign" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+                <i class="fa-solid fa-wand-sparkles text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navAssign">Assegna</span>
+            </button>
+            <button type="button" onclick="switchTab('leaderboard')" id="nav-leaderboard" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+                <i class="fa-solid fa-trophy text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navStandings">Classifica</span>
+            </button>
+            <button type="button" onclick="switchTab('log')" id="nav-log" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+                <i class="fa-solid fa-scroll text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navLog">Registro</span>
+            </button>
+            <button type="button" onclick="switchTab('rules')" id="nav-rules" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navRules">Regole</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =========================================================
+         MODALE RIEPILOGO FINALE (PRIMA GIOCATORI, POI CASATA VINCITRICE)
+    ========================================================== -->
+    <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="parchment-box rounded-3xl max-w-md w-full p-5 border-2 border-amber-400/55 gold-glow space-y-4 my-auto">
+            <div class="text-center">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">✦ Ceremonia di Chiusura ✦</span>
+                <h2 class="font-hogwarts text-xl font-black gold-shimmer-text mt-1" data-i18n="finalSummaryTitle">Riepilogo Coppa delle Case</h2>
+            </div>
+
+            <!-- 1. Prima: Classifica Giocatori -->
+            <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-amber-500/25">
+                <h3 class="font-hogwarts text-xs font-bold text-amber-200 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-graduate text-amber-400"></i>
+                    <span data-i18n="topWizardsTitle">1. Migliori Maghi e Streghe</span>
+                </h3>
+                <div id="summary-players-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+            </div>
+
+            <!-- 2. Poi: Casata Vincitrice -->
+            <div class="bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-yellow-700/20 rounded-2xl p-4 border border-amber-400/45 text-center">
+                <h3 class="font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-crown text-amber-400 mr-1"></i>
+                    <span data-i18n="winningHouseTitle">2. Casata Vincitrice della Coppa</span>
+                </h3>
+                <div id="summary-winning-house" class="py-1"></div>
+                <div id="summary-houses-breakdown" class="grid grid-cols-2 gap-1.5 mt-3 text-left"></div>
+            </div>
+
+            <button type="button" onclick="closeSummaryModal()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg">
+                <span data-i18n="closeSummaryBtn">Torna alle Clessidre</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE GUIDA RAPIDA
+    ========================================================== -->
+    <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="parchment-box rounded-3xl max-w-md w-full p-5 border border-amber-400/45 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-hogwarts text-base font-bold text-amber-300">
+                    <i class="fa-solid fa-hat-wizard mr-1.5"></i>Guida alla Coppa delle Case
+                </h3>
+                <button type="button" onclick="closeTutorial()" class="w-8 h-8 rounded-full bg-slate-900 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ul class="text-xs text-slate-200 space-y-2 leading-relaxed">
+                <li><strong class="text-amber-300">1. Stanza Famiglia:</strong> Chi crea il torneo diventa <strong>Admin</strong> e condivide il codice di 5 lettere su WhatsApp.</li>
+                <li><strong class="text-amber-300">2. Prefetto del Giorno:</strong> Ogni giocatore può essere nominato Prefetto <strong>1 sola volta</strong> in tutto il torneo e raddoppia i propri Bonus (x2).</li>
+                <li><strong class="text-amber-300">3. Bonus x2 di Casata:</strong> Ogni Casata ha imprese speciali che valgono il doppio anche per i non-Prefetti (fino a x4 per il Prefetto!).</li>
+                <li><strong class="text-amber-300">4. Domanda del Giorno:</strong> L'Admin pubblica il quesito, i giocatori rispondono dalle Clessidre e l'Admin assegna +10 pt (+20 pt Corvonero).</li>
+            </ul>
+            <button type="button" onclick="closeTutorial()" class="w-full min-h-[44px] py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">Ho capito!</button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE MAGICHE -->
+    <div id="magic-toast" class="hidden fixed top-4 inset-x-4 max-w-sm mx-auto z-50 px-4 py-3 rounded-2xl bg-slate-950/95 border border-amber-400/60 text-amber-200 text-xs font-bold shadow-2xl text-center"></div>
+
+    <script>
+        /* =========================================================
+           1. CONFIGURAZIONE FIREBASE & STATO APPLICAZIONE
+        ========================================================= */
+        const FIREBASE_CONFIG = {
+            databaseURL: "https://natale-ad-hogwarts-default-rtdb.firebaseio.com"
+        };
+
+        let db = null;
+        let firebaseConnected = false;
+
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(FIREBASE_CONFIG);
+                }
+                db = firebase.database();
+                db.ref('.info/connected').on('value', (snap) => {
+                    firebaseConnected = !!snap.val();
+                    updateDbBadge();
+                });
+            }
+        } catch (err) {
+            console.warn("Firebase init fallback:", err);
+        }
+
+        function updateDbBadge() {
+            const badge = document.getElementById('db-status-badge');
+            const text = document.getElementById('db-status-text');
+            if (!badge || !text) return;
+            if (firebaseConnected) {
+                badge.className = "inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold bg-emerald-950/85 border border-emerald-500/40 text-emerald-300 shadow";
+                text.textContent = "Firebase Live Connesso";
+            } else {
+                badge.className = "inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold bg-amber-950/85 border border-amber-500/40 text-amber-300 shadow";
+                text.textContent = "Modalità Locale / Sync Pronta";
+            }
+        }
+
+        /* =========================================================
+           2. DATI DI GIOCO: CASATE, BONUS (7 x2 ESATTI), MALUS, LEZIONI
+        ========================================================= */
+        const HOUSES = {
+            gryffindor: {
+                id: 'gryffindor',
+                name: { it: 'Grifondoro', en: 'Gryffindor' },
+                icon: 'fa-lion',
+                emoji: '🦁',
+                color: '#ef4444',
+                gradient: 'linear-gradient(180deg, #f87171 0%, #dc2626 55%, #7f1d1d 100%)',
+                borderClass: 'border-red-500/50',
+                bgSoft: 'bg-red-950/40',
+                textClass: 'text-red-300'
+            },
+            slytherin: {
+                id: 'slytherin',
+                name: { it: 'Serpeverde', en: 'Slytherin' },
+                icon: 'fa-staff-snake',
+                emoji: '🐍',
+                color: '#10b981',
+                gradient: 'linear-gradient(180deg, #34d399 0%, #059669 55%, #064e3b 100%)',
+                borderClass: 'border-emerald-500/50',
+                bgSoft: 'bg-emerald-950/40',
+                textClass: 'text-emerald-300'
+            },
+            hufflepuff: {
+                id: 'hufflepuff',
+                name: { it: 'Tassorosso', en: 'Hufflepuff' },
+                icon: 'fa-badger-honey',
+                emoji: '🦡',
+                color: '#f59e0b',
+                gradient: 'linear-gradient(180deg, #fde047 0%, #eab308 55%, #854d0e 100%)',
+                borderClass: 'border-amber-400/50',
+                bgSoft: 'bg-amber-950/40',
+                textClass: 'text-amber-300'
+            },
+            ravenclaw: {
+                id: 'ravenclaw',
+                name: { it: 'Corvonero', en: 'Ravenclaw' },
+                icon: 'fa-crow',
+                emoji: '🦅',
+                color: '#38bdf8',
+                gradient: 'linear-gradient(180deg, #7dd3fc 0%, #0284c7 55%, #0c4a6e 100%)',
+                borderClass: 'border-sky-400/50',
+                bgSoft: 'bg-sky-950/40',
+                textClass: 'text-sky-300'
+            }
+        };
+
+        // I 7 Bonus con x2 di Casata e lista completa personalizzata
+        const BONUS_ITEMS = [
+            { id: 'b_charlie', pts: 5, house2x: null, label: { it: 'Portare fuori Charlie', en: 'Take Charlie outside' } },
+            { id: 'b_tea', pts: 10, house2x: 'hufflepuff', label: { it: 'Preparare il tè per tutti', en: 'Make tea for everyone' } },
+            { id: 'b_hp_outfit', pts: 5, house2x: null, label: { it: 'Indossare un indumento a tema Harry Potter', en: 'Wear a Harry Potter-themed garment' } },
+            { id: 'b_hp_quote', pts: 5, house2x: null, label: { it: 'Citare una frase a tema Harry Potter', en: 'Quote a Harry Potter line' } },
+            { id: 'b_themed_food', pts: 15, house2x: null, label: { it: 'Preparare cibo a tema', en: 'Prepare themed food' } },
+            { id: 'b_meal', pts: 15, house2x: null, label: { it: 'Preparare pranzo o cena', en: 'Prepare lunch or dinner' } },
+            { id: 'b_dishwasher', pts: 5, house2x: null, label: { it: 'Svuotare la lavastoviglie', en: 'Empty the dishwasher' } },
+            { id: 'b_trash', pts: 5, house2x: null, label: { it: 'Portare giù la spazzatura', en: 'Take out the trash' } },
+            { id: 'b_group_photo', pts: 5, house2x: null, label: { it: 'Partecipare a una foto di gruppo (minimo 4 persone)', en: 'Join a group photo (at least 4 people)' } },
+            { id: 'b_champagne', pts: 10, house2x: 'gryffindor', label: { it: 'Aprire lo spumante senza sporcare', en: 'Open sparkling wine without spilling' } },
+            { id: 'b_self_report', pts: 3, house2x: null, label: { it: 'Autodenunciare un proprio malus', en: 'Self-report your own penalty' } },
+            { id: 'b_xmas_sweater', pts: 10, house2x: null, label: { it: 'Indossare un maglione natalizio alla Vigilia o a Natale', en: 'Wear a Christmas sweater on Christmas Eve or Christmas Day' } },
+            { id: 'b_boardgame', pts: 10, house2x: 'slytherin', label: { it: 'Vincere un gioco da tavolo (escluse le lezioni)', en: 'Win a board game (excluding lessons)' } },
+            { id: 'b_set_table', pts: 5, house2x: null, label: { it: 'Apparecchiare la tavola', en: 'Set the table' } },
+            { id: 'b_bed', pts: 5, house2x: 'ravenclaw', label: { it: 'Rifare il letto', en: 'Make the bed' } },
+            { id: 'b_wrap', pts: 5, house2x: 'hufflepuff', label: { it: 'Incartare almeno 3 pacchetti regalo', en: 'Wrap at least 3 Christmas gifts' } },
+            { id: 'b_unmask', pts: 5, house2x: 'slytherin', label: { it: 'Smascherare un malus di un altro giocatore', en: 'Unmask another player\'s penalty' } },
+            { id: 'b_toast', pts: 5, house2x: 'gryffindor', label: { it: 'Fare un brindisi o un discorso a tavola', en: 'Make a toast or dinner speech' } },
+            { id: 'b_first_awake', pts: 5, house2x: null, label: { it: 'Essere il primo a svegliarsi', en: 'Be the first to wake up' } }
+        ];
+
+        const MALUS_ITEMS = [
+            { id: 'm_last_awake', pts: -10, label: { it: 'Essere l\'ultimo a svegliarsi', en: 'Be the last to wake up' } },
+            { id: 'm_sick', pts: -15, label: { it: 'Ammalarsi', en: 'Get sick' } },
+            { id: 'm_keys', pts: -30, label: { it: 'Dimenticare le chiavi di casa e farsi aprire da qualcuno', en: 'Forget house keys and have someone let you in' } },
+            { id: 'm_ornament', pts: -50, label: { it: 'Rompere una pallina dell\'albero o una decorazione', en: 'Break a Christmas ornament or decoration' } },
+            { id: 'm_closed_eyes', pts: -10, label: { it: 'Comparire con gli occhi chiusi in una foto di gruppo', en: 'Appear with closed eyes in a group photo' } },
+            { id: 'm_no_question', pts: -5, label: { it: 'Non rispondere alla domanda del giorno', en: 'Fail to answer the Question of the Day' } },
+            { id: 'm_voldemort', pts: -5, label: { it: 'Nominare Voldemort', en: 'Say Voldemort\'s name' } },
+            { id: 'm_late', pts: -10, label: { it: 'Arrivare in ritardo a pranzo o cena', en: 'Arrive late for lunch or dinner' } },
+            { id: 'm_spill', pts: -10, label: { it: 'Rovesciare qualcosa sul tavolo o sul divano', en: 'Spill something on the table or sofa' } },
+            { id: 'm_sleep_movie', pts: -5, label: { it: 'Addormentarsi durante un film', en: 'Fall asleep during a movie' } }
+        ];
+
+        const LESSON_SUBJECTS = [
+            { id: 'potions', name: { it: 'Pozioni', en: 'Potions' } },
+            { id: 'care', name: { it: 'Cura delle Creature Magiche', en: 'Care of Magical Creatures' } },
+            { id: 'transfig', name: { it: 'Trasfigurazione', en: 'Transfiguration' } },
+            { id: 'herbology', name: { it: 'Erbologia', en: 'Herbology' } }
+        ];
+
+        const RANK_POINTS = { 1: 50, 2: 30, 3: 15, 4: 5 };
+
+        /* =========================================================
+           3. DIZIONARIO BILINGUE IT / EN
+        ========================================================= */
+        let currentLang = localStorage.getItem('hogwarts_lang') || 'it';
+
+        const I18N = {
+            it: {
+                appTitle: "Coppa delle Case",
+                appSubtitle: "Natale a Hogwarts",
+                createCompBtn: "Crea Torneo",
+                joinRoomBtn: "Entra in Stanza",
+                compNameLabel: "Nome del Torneo",
+                roomCodeLabel: "Codice Stanza (5 lettere)",
+                playerNameLabel: "Il Tuo Nome Mago / Strega",
+                chooseHouseLabel: "Cappello Parlante • Scegli la Casata",
+                addDayBtn: "Giorno",
+                prefectLabel: "Prefetto del Giorno (x2)",
+                prefectSub: "1 sola volta in tutto il torneo",
+                houseCupStandings: "Clessidre delle Casate",
+                dailyQuestionTitle: "Domanda del Giorno",
+                sendAnswerBtn: "Invia Risposta",
+                questionEvaluatedNotice: "Risposte valutate dall'Admin! I punti sono stati accreditati alle Clessidre.",
+                endCompBtn: "Termina Competizione",
+                tabBonus: "Bonus",
+                tabMalus: "Malus",
+                tabLessons: "Lezioni",
+                tabQuestion: "Domanda",
+                assignBonusTitle: "Assegna Bonus",
+                selectStudentLabel: "Studente",
+                selectDeedLabel: "Impresa / Attività",
+                confirmBonusBtn: "Assegna Bonus",
+                assignMalusTitle: "Assegna Malus",
+                selectInfractionLabel: "Infrazione",
+                confirmMalusBtn: "Registra Malus",
+                assignLessonTitle: "Risultati Lezione di Hogwarts",
+                lessonSubjectLabel: "Materia",
+                lessonHouseLabel: "Casata Partecipante",
+                lessonRankLabel: "Posizione di Arrivo",
+                confirmLessonBtn: "Registra Piazzamento Lezione",
+                dailyQuestionAdminTitle: "Domanda del Giorno",
+                publishQuestionLabel: "Testo della Domanda (Solo Admin)",
+                publishQuestionBtn: "Pubblica Domanda per Oggi",
+                nonAdminQuestionInfo: "Puoi rispondere alla Domanda del Giorno direttamente dalla scheda Clessidre. Qui vedi lo stato della valutazione dell'Admin.",
+                studentsRankingTitle: "Classifica Studenti di Hogwarts",
+                activityLogTitle: "Pergamena dei Punti",
+                rulesArticle1Title: "Articolo I — Il Sistema dei Punti",
+                navHourglasses: "Clessidre",
+                navAssign: "Assegna",
+                navStandings: "Classifica",
+                navLog: "Registro",
+                navRules: "Regole",
+                finalSummaryTitle: "Riepilogo Coppa delle Case",
+                topWizardsTitle: "1. Migliori Maghi e Streghe",
+                winningHouseTitle: "2. Casata Vincitrice della Coppa",
+                closeSummaryBtn: "Torna alle Clessidre"
+            },
+            en: {
+                appTitle: "House Cup",
+                appSubtitle: "Christmas at Hogwarts",
+                createCompBtn: "Create Cup",
+                joinRoomBtn: "Join Room",
+                compNameLabel: "Tournament Name",
+                roomCodeLabel: "Room Code (5 letters)",
+                playerNameLabel: "Your Wizard / Witch Name",
+                chooseHouseLabel: "Sorting Hat • Choose Your House",
+                addDayBtn: "Day",
+                prefectLabel: "Prefect of the Day (x2)",
+                prefectSub: "Once per tournament only",
+                houseCupStandings: "House Hourglasses",
+                dailyQuestionTitle: "Question of the Day",
+                sendAnswerBtn: "Send Answer",
+                questionEvaluatedNotice: "Answers graded by Admin! Points have been added to the Hourglasses.",
+                endCompBtn: "End Competition",
+                tabBonus: "Bonus",
+                tabMalus: "Penalty",
+                tabLessons: "Lessons",
+                tabQuestion: "Question",
+                assignBonusTitle: "Award Bonus Points",
+                selectStudentLabel: "Student",
+                selectDeedLabel: "Deed / Activity",
+                confirmBonusBtn: "Award Bonus",
+                assignMalusTitle: "Deduct Penalty Points",
+                selectInfractionLabel: "Infraction",
+                confirmMalusBtn: "Record Penalty",
+                assignLessonTitle: "Hogwarts Lesson Results",
+                lessonSubjectLabel: "Subject",
+                lessonHouseLabel: "Participating House",
+                lessonRankLabel: "Finishing Position",
+                confirmLessonBtn: "Record Lesson Placement",
+                dailyQuestionAdminTitle: "Question of the Day",
+                publishQuestionLabel: "Question Text (Admin Only)",
+                publishQuestionBtn: "Publish Question for Today",
+                nonAdminQuestionInfo: "You can answer the Question of the Day directly from the Hourglasses tab. Here you can view the Admin's grading status.",
+                studentsRankingTitle: "Hogwarts Student Standings",
+                activityLogTitle: "Parchment of Points",
+                rulesArticle1Title: "Article I — The Points System",
+                navHourglasses: "Hourglasses",
+                navAssign: "Assign",
+                navStandings: "Standings",
+                navLog: "Scroll",
+                navRules: "Rules",
+                finalSummaryTitle: "House Cup Final Summary",
+                topWizardsTitle: "1. Top Wizards & Witches",
+                winningHouseTitle: "2. House Cup Champion",
+                closeSummaryBtn: "Back to Hourglasses"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('hogwarts_lang', lang);
+            applyTranslations();
+            renderAll();
+        }
+
+        function applyTranslations() {
+            const dict = I18N[currentLang] || I18N.it;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            const btnIt = document.getElementById('lang-btn-it');
+            const btnEn = document.getElementById('lang-btn-en');
+            if (btnIt && btnEn) {
+                if (currentLang === 'it') {
+                    btnIt.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
+                    btnEn.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                } else {
+                    btnEn.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
+                    btnIt.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                }
+            }
+            renderHouseSelector();
+            populateAssignSelects();
+            renderRulesContent();
+        }
+
+        /* =========================================================
+           4. STATO PARTITA & SINCRONIZZAZIONE FIREBASE CON TIMEOUT
+        ========================================================= */
+        let authMode = 'create';
+        let selectedAuthHouse = 'gryffindor';
+        let selectedBonusId = BONUS_ITEMS[0].id;
+        let selectedMalusId = MALUS_ITEMS[0].id;
+        let selectedLessonSubjectId = LESSON_SUBJECTS[0].id;
+        let selectedLessonHouseId = 'gryffindor';
+        let selectedLessonRank = 1;
+        let currentDay = 1;
+        let draftHouseDecisions = {};
+
+        let session = JSON.parse(localStorage.getItem('hogwarts_session') || 'null');
+        let roomState = null;
+        let roomRef = null;
+
+        function withTimeout(promise, ms = 3200) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms))
+            ]);
+        }
+
+        function saveLocalRoom(code, state) {
+            localStorage.setItem('hogwarts_room_' + code, JSON.stringify(state));
+        }
+
+        function loadLocalRoom(code) {
+            try {
+                return JSON.parse(localStorage.getItem('hogwarts_room_' + code) || 'null');
+            } catch {
+                return null;
+            }
+        }
+
+        async function persistRoomState() {
+            if (!roomState || !session) return;
+            saveLocalRoom(session.roomCode, roomState);
+            if (db) {
+                try {
+                    await withTimeout(db.ref('rooms/' + session.roomCode).set(roomState), 3200);
+                } catch (e) {
+                    console.warn("Sync Firebase differita/locale:", e.message);
+                }
+            }
+        }
+
+        function subscribeToRoom(code) {
+            if (roomRef) {
+                roomRef.off();
+                roomRef = null;
+            }
+            if (db) {
+                roomRef = db.ref('rooms/' + code);
+                roomRef.on('value', (snap) => {
+                    const val = snap.val();
+                    if (val) {
+                        roomState = normalizeRoomState(val);
+                        saveLocalRoom(code, roomState);
+                        renderAll();
+                    }
+                });
+            }
+        }
+
+        function normalizeRoomState(raw) {
+            return {
+                compName: raw.compName || 'Natale a Hogwarts',
+                roomCode: raw.roomCode || '',
+                adminId: raw.adminId || '',
+                daysCount: raw.daysCount || 1,
+                players: raw.players || {},
+                prefectsByDay: raw.prefectsByDay || {},
+                logs: Array.isArray(raw.logs) ? raw.logs : (raw.logs ? Object.values(raw.logs) : []),
+                dailyQuestions: raw.dailyQuestions || {}
+            };
+        }
+
+        /* =========================================================
+           5. AUTENTICAZIONE & INGRESSO STANZA (CON GESTIONE ERRORI)
+        ========================================================= */
+        function renderHouseSelector() {
+            const grid = document.getElementById('house-selector-grid');
+            if (!grid) return;
+            grid.innerHTML = Object.values(HOUSES).map(h => {
+                const isSel = selectedAuthHouse === h.id;
+                return `
+                    <button type="button" onclick="selectAuthHouse('${h.id}')"
+                        class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border text-left transition active:scale-95 ${isSel ? `${h.bgSoft} ${h.borderClass} ring-2 ring-amber-400` : 'bg-slate-950/80 border-slate-800 hover:border-amber-500/40'}">
+                        <span class="text-lg">${h.emoji}</span>
+                        <span class="font-hogwarts text-xs font-bold ${isSel ? 'text-white' : 'text-slate-300'}">${h.name[currentLang]}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectAuthHouse(houseId) {
+            selectedAuthHouse = houseId;
+            renderHouseSelector();
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const tabCreate = document.getElementById('auth-tab-create');
+            const tabJoin = document.getElementById('auth-tab-join');
+            const fieldComp = document.getElementById('field-comp-name');
+            const fieldCode = document.getElementById('field-room-code');
+            const submitLabel = document.getElementById('auth-submit-label');
+
+            if (mode === 'create') {
+                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
+                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                fieldComp.classList.remove('hidden');
+                fieldCode.classList.add('hidden');
+                submitLabel.textContent = currentLang === 'en' ? "Start House Cup" : "Inizia la Coppa delle Case";
+            } else {
+                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
+                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                fieldComp.classList.add('hidden');
+                fieldCode.classList.remove('hidden');
+                submitLabel.textContent = currentLang === 'en' ? "Enter Great Hall" : "Entra nella Sala Grande";
+            }
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('auth-submit-btn');
+            const label = document.getElementById('auth-submit-label');
+            const origText = label.textContent;
+
+            try {
+                const playerName = document.getElementById('input-player-name').value.trim();
+                if (!playerName) {
+                    showToast(currentLang === 'en' ? "Enter your wizard name!" : "Inserisci il tuo nome da mago!");
+                    return;
+                }
+
+                btn.disabled = true;
+                label.textContent = currentLang === 'en' ? "Casting spell..." : "Apertura portale...";
+
+                const playerId = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+                if (authMode === 'create') {
+                    const compName = document.getElementById('input-comp-name').value.trim() || 'Natale a Hogwarts';
+                    const roomCode = generateRoomCode();
+
+                    roomState = {
+                        compName,
+                        roomCode,
+                        adminId: playerId,
+                        daysCount: 1,
+                        players: {
+                            [playerId]: { id: playerId, name: playerName, house: selectedAuthHouse }
+                        },
+                        prefectsByDay: {},
+                        logs: [],
+                        dailyQuestions: {}
+                    };
+
+                    session = { roomCode, playerId, isAdmin: true };
+                    localStorage.setItem('hogwarts_session', JSON.stringify(session));
+                    await persistRoomState();
+                    enterApp();
+                } else {
+                    const roomCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+                    if (roomCode.length < 4) {
+                        showToast(currentLang === 'en' ? "Enter a valid room code!" : "Inserisci un codice stanza valido!");
+                        btn.disabled = false;
+                        label.textContent = origText;
+                        return;
+                    }
+
+                    let fetched = null;
+                    if (db) {
+                        try {
+                            const snap = await withTimeout(db.ref('rooms/' + roomCode).once('value'), 3500);
+                            fetched = snap.val();
+                        } catch (err) {
+                            console.warn("Lettura Firebase timeout:", err.message);
+                        }
+                    }
+                    if (!fetched) {
+                        fetched = loadLocalRoom(roomCode);
+                    }
+
+                    if (!fetched) {
+                        showToast(currentLang === 'en' ? "Room not found! Check the code." : "Stanza non trovata! Controlla il codice.");
+                        btn.disabled = false;
+                        label.textContent = origText;
+                        return;
+                    }
+
+                    roomState = normalizeRoomState(fetched);
+                    // Riutilizza giocatore esistente se ha lo stesso nome
+                    const existing = Object.values(roomState.players).find(p => p.name.toLowerCase() === playerName.toLowerCase());
+                    const finalPlayerId = existing ? existing.id : playerId;
+
+                    roomState.players[finalPlayerId] = {
+                        id: finalPlayerId,
+                        name: playerName,
+                        house: selectedAuthHouse
+                    };
+
+                    session = {
+                        roomCode,
+                        playerId: finalPlayerId,
+                        isAdmin: roomState.adminId === finalPlayerId
+                    };
+                    localStorage.setItem('hogwarts_session', JSON.stringify(session));
+                    await persistRoomState();
+                    enterApp();
+                }
+            } catch (err) {
+                console.error(err);
+                showToast("Errore durante l'accesso. Riprova!");
+            } finally {
+                btn.disabled = false;
+                label.textContent = origText;
+            }
+        }
+
+        function enterApp() {
+            document.getElementById('screen-auth').classList.add('hidden');
+            document.getElementById('screen-app').classList.remove('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+            currentDay = roomState.daysCount || 1;
+            subscribeToRoom(session.roomCode);
+            renderAll();
+        }
+
+        function leaveRoom() {
+            if (roomRef) roomRef.off();
+            localStorage.removeItem('hogwarts_session');
+            session = null;
+            roomState = null;
+            document.getElementById('screen-app').classList.add('hidden');
+            document.getElementById('bottom-nav').classList.add('hidden');
+            document.getElementById('screen-auth').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           6. CALCOLO PUNTEGGI CASATE & STUDENTI
+        ========================================================= */
+        function computeScores() {
+            const houseTotals = { gryffindor: 0, slytherin: 0, hufflepuff: 0, ravenclaw: 0 };
+            const playerTotals = {};
+
+            if (!roomState) return { houseTotals, playerTotals };
+
+            Object.keys(roomState.players).forEach(pid => {
+                playerTotals[pid] = 0;
+            });
+
+            (roomState.logs || []).forEach(entry => {
+                const pts = Number(entry.points) || 0;
+                if (entry.house && houseTotals.hasOwnProperty(entry.house)) {
+                    houseTotals[entry.house] += pts;
+                }
+                if (entry.playerId && playerTotals.hasOwnProperty(entry.playerId)) {
+                    playerTotals[entry.playerId] += pts;
+                }
+            });
+
+            return { houseTotals, playerTotals };
+        }
+
+        /* =========================================================
+           7. RENDERING INTERFACCIA PRINCIPALE
+        ========================================================= */
+        function renderAll() {
+            if (!roomState || !session) return;
+
+            document.getElementById('header-comp-name').textContent = roomState.compName;
+            document.getElementById('header-room-code').textContent = roomState.roomCode;
+
+            const isAdmin = roomState.adminId === session.playerId;
+            session.isAdmin = isAdmin;
+            document.getElementById('admin-badge').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btn-add-day').classList.toggle('hidden', !isAdmin);
+
+            renderDaysAndPrefect();
+            renderHourglasses();
+            renderHourglassDailyQuestion();
+            populateAssignSelects();
+            renderDailyQuestionAdminPanel();
+            renderLeaderboard();
+            renderActivityLog();
+        }
+
+        function renderDaysAndPrefect() {
+            const pills = document.getElementById('days-pills-container');
+            const totalDays = roomState.daysCount || 1;
+            if (currentDay > totalDays) currentDay = totalDays;
+
+            let html = '';
+            for (let d = 1; d <= totalDays; d++) {
+                const active = d === currentDay;
+                html += `
+                    <button type="button" onclick="selectDay(${d})"
+                        class="min-h-[36px] shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow' : 'bg-slate-950/80 text-slate-300 border border-slate-800 hover:border-amber-500/40'}">
+                        ${currentLang === 'en' ? 'Day' : 'Giorno'} ${d}
+                    </button>
+                `;
+            }
+            pills.innerHTML = html;
+
+            // Selettore Prefetto (1 sola volta in tutto il torneo)
+            const selectPrefect = document.getElementById('select-prefect');
+            const currentPrefectId = (roomState.prefectsByDay && roomState.prefectsByDay[currentDay]) || '';
+            const usedPrefects = new Set(
+                Object.entries(roomState.prefectsByDay || {})
+                    .filter(([dayKey, pid]) => Number(dayKey) !== currentDay && pid)
+                    .map(([, pid]) => pid)
+            );
+
+            let optHtml = `<option value="">${currentLang === 'en' ? '— None —' : '— Nessuno —'}</option>`;
+            Object.values(roomState.players).forEach(p => {
+                const alreadyUsed = usedPrefects.has(p.id);
+                const h = HOUSES[p.house];
+                optHtml += `<option value="${p.id}" ${p.id === currentPrefectId ? 'selected' : ''} ${alreadyUsed ? 'disabled' : ''}>
+                    ${h ? h.emoji : ''} ${p.name} ${alreadyUsed ? (currentLang === 'en' ? '(Used)' : '(Già stato)') : ''}
+                </option>`;
+            });
+            selectPrefect.innerHTML = optHtml;
+            selectPrefect.disabled = !session.isAdmin;
+        }
+
+        function selectDay(d) {
+            currentDay = d;
+            draftHouseDecisions = {};
+            renderAll();
+        }
+
+        async function addNewDay() {
+            if (!session.isAdmin) return;
+            roomState.daysCount = (roomState.daysCount || 1) + 1;
+            currentDay = roomState.daysCount;
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? `Day ${currentDay} unlocked!` : `Giorno ${currentDay} sbloccato!`);
+        }
+
+        async function setDayPrefect(playerId) {
+            if (!session.isAdmin) return;
+            if (!roomState.prefectsByDay) roomState.prefectsByDay = {};
+            roomState.prefectsByDay[currentDay] = playerId || null;
+            await persistRoomState();
+            renderAll();
+            if (playerId && roomState.players[playerId]) {
+                showToast(`🛡️ ${roomState.players[playerId].name} nominato Prefetto del Giorno!`);
+            }
+        }
+
+        function renderHourglasses() {
+            const { houseTotals, playerTotals } = computeScores();
+            const maxScore = Math.max(100, ...Object.values(houseTotals));
+
+            // Casata in testa
+            const sortedHouses = Object.values(HOUSES).sort((a, b) => houseTotals[b.id] - houseTotals[a.id]);
+            const topHouse = sortedHouses[0];
+            const topPts = houseTotals[topHouse.id];
+            document.getElementById('leader-badge').textContent = topPts > 0
+                ? `${topHouse.emoji} ${topHouse.name[currentLang]}`
+                : (currentLang === 'en' ? 'Tie' : 'Parità');
+
+            const grid = document.getElementById('hourglasses-grid');
+            grid.innerHTML = Object.values(HOUSES).map(h => {
+                const pts = houseTotals[h.id] || 0;
+                const fillPct = Math.max(6, Math.min(100, Math.round((Math.max(0, pts) / maxScore) * 100)));
+                return `
+                    <div class="rounded-2xl p-2.5 bg-slate-950/80 border ${h.borderClass} flex flex-col items-center text-center relative overflow-hidden">
+                        <div class="text-base mb-1">${h.emoji}</div>
+                        <div class="font-hogwarts text-[11px] font-bold ${h.textClass} truncate w-full mb-1.5">${h.name[currentLang]}</div>
+
+                        <div class="hourglass-frame my-1">
+                            <div class="hourglass-cap"></div>
+                            <div class="hourglass-pillar-left"></div>
+                            <div class="hourglass-pillar-right"></div>
+                            <div class="hourglass-glass">
+                                <div class="hourglass-gems" style="height: ${fillPct}%; background-color: ${h.color};"></div>
+                            </div>
+                            <div class="hourglass-cap"></div>
+                        </div>
+
+                        <div class="mt-2 font-hogwarts text-sm font-black text-white">${pts} <span class="text-[10px] font-sans font-normal text-amber-300">pt</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            // Tessera giocatore corrente
+            const me = roomState.players[session.playerId];
+            if (me) {
+                const myHouse = HOUSES[me.house] || HOUSES.gryffindor;
+                const iconBox = document.getElementById('me-house-icon');
+                iconBox.className = `w-10 h-10 rounded-2xl flex items-center justify-center text-lg border ${myHouse.borderClass} ${myHouse.bgSoft} shrink-0`;
+                iconBox.textContent = myHouse.emoji;
+                document.getElementById('me-name-display').textContent = `${me.name} • ${myHouse.name[currentLang]}`;
+                document.getElementById('me-points-display').textContent = `${playerTotals[me.id] || 0} pt`;
+            }
+        }
+
+        /* =========================================================
+           8. DOMANDA DEL GIORNO (CLESSIDRE + ADMIN EVALUATION)
+        ========================================================= */
+        function renderHourglassDailyQuestion() {
+            const box = document.getElementById('hourglass-daily-question-box');
+            const qData = (roomState.dailyQuestions && roomState.dailyQuestions[currentDay]) || null;
+
+            if (!qData || !qData.text) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            document.getElementById('hdq-day-badge').textContent = `${currentLang === 'en' ? 'Day' : 'Giorno'} ${currentDay}`;
+            document.getElementById('hdq-question-text').textContent = qData.text;
+
+            const formArea = document.getElementById('hdq-answer-form-area');
+            const closedNotice = document.getElementById('hdq-closed-notice');
+            const myStatus = document.getElementById('hdq-my-status');
+            const input = document.getElementById('hdq-player-answer-input');
+
+            if (qData.evaluated) {
+                formArea.classList.add('hidden');
+                closedNotice.classList.remove('hidden');
+            } else {
+                formArea.classList.remove('hidden');
+                closedNotice.classList.add('hidden');
+
+                const myAns = qData.answers && qData.answers[session.playerId];
+                if (myAns) {
+                    if (document.activeElement !== input) input.value = myAns.text;
+                    myStatus.classList.remove('hidden');
+                    myStatus.textContent = `✓ ${currentLang === 'en' ? 'Your sent answer:' : 'Risposta inviata:'} "${myAns.text}"`;
+                } else {
+                    if (document.activeElement !== input) input.value = '';
+                    myStatus.classList.add('hidden');
+                }
+            }
+        }
+
+        async function submitPlayerDailyAnswer() {
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData || qData.evaluated) return;
+
+            const input = document.getElementById('hdq-player-answer-input');
+            const ansText = input.value.trim();
+            if (!ansText) {
+                showToast(currentLang === 'en' ? "Write an answer first!" : "Scrivi prima una risposta!");
+                return;
+            }
+
+            const me = roomState.players[session.playerId];
+            if (!me) return;
+
+            if (!qData.answers) qData.answers = {};
+            qData.answers[session.playerId] = {
+                playerId: me.id,
+                playerName: me.name,
+                house: me.house,
+                text: ansText,
+                timestamp: Date.now()
+            };
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Answer sent to Hogwarts!" : "Risposta inviata all'Admin!");
+        }
+
+        async function publishDailyQuestion() {
+            if (!session.isAdmin) return;
+            const input = document.getElementById('admin-question-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast(currentLang === 'en' ? "Enter the question text!" : "Scrivi il testo della domanda!");
+                return;
+            }
+
+            if (!roomState.dailyQuestions) roomState.dailyQuestions = {};
+            const existing = roomState.dailyQuestions[currentDay] || {};
+            roomState.dailyQuestions[currentDay] = {
+                text,
+                evaluated: existing.evaluated || false,
+                answers: existing.answers || {},
+                decisions: existing.decisions || {}
+            };
+
+            input.value = '';
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Question published on Hourglasses!" : "Domanda pubblicata sulle Clessidre!");
+        }
+
+        function setDraftHouseDecision(houseId, status) {
+            draftHouseDecisions[houseId] = status;
+            renderDailyQuestionAdminPanel();
+        }
+
+        function renderDailyQuestionAdminPanel() {
+            const isAdmin = session.isAdmin;
+            document.getElementById('admin-question-publisher').classList.toggle('hidden', !isAdmin);
+            document.getElementById('non-admin-question-notice').classList.toggle('hidden', isAdmin);
+
+            const container = document.getElementById('question-evaluation-container');
+            const qData = (roomState.dailyQuestions && roomState.dailyQuestions[currentDay]) || null;
+
+            if (!qData || !qData.text) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">${currentLang === 'en' ? 'No question published for this day yet.' : 'Nessuna domanda pubblicata per questa giornata.'}</p>`;
+                return;
+            }
+
+            const answersList = qData.answers ? Object.values(qData.answers) : [];
+            const savedDecisions = qData.decisions || {};
+
+            let html = `
+                <div class="bg-slate-950/85 p-3 rounded-xl border border-amber-500/30">
+                    <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">${currentLang === 'en' ? 'Active Question' : 'Domanda Attiva'} (${currentLang === 'en' ? 'Day' : 'Giorno'} ${currentDay})</div>
+                    <p class="text-xs text-white font-medium">${qData.text}</p>
+                </div>
+            `;
+
+            Object.values(HOUSES).forEach(h => {
+                const ptsReward = h.id === 'ravenclaw' ? 20 : 10;
+                const houseAnswers = answersList.filter(a => a.house === h.id);
+                const decision = qData.evaluated
+                    ? (savedDecisions[h.id] || 'wrong')
+                    : (draftHouseDecisions[h.id] || savedDecisions[h.id] || '');
+
+                const answersHtml = houseAnswers.length
+                    ? houseAnswers.map(a => `<div class="text-xs bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800 text-slate-200 mt-1"><strong class="${h.textClass}">${a.playerName}:</strong> "${a.text}"</div>`).join('')
+                    : `<div class="text-[11px] text-slate-500 italic mt-1">${currentLang === 'en' ? 'No answers submitted yet' : 'Nessuna risposta inviata'}</div>`;
+
+                html += `
+                    <div class="p-3 rounded-xl bg-slate-950/75 border ${h.borderClass}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-hogwarts text-xs font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}</span>
+                            <span class="text-[11px] font-bold text-amber-300">+${ptsReward} pt</span>
+                        </div>
+                        ${answersHtml}
+                        ${isAdmin && !qData.evaluated ? `
+                            <div class="grid grid-cols-2 gap-2 mt-2.5">
+                                <button type="button" onclick="setDraftHouseDecision('${h.id}', 'correct')"
+                                    class="min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold border transition ${decision === 'correct' ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-emerald-300 border-emerald-500/30'}">
+                                    ✓ ${currentLang === 'en' ? 'Correct' : 'Corretta'} (+${ptsReward} pt)
+                                </button>
+                                <button type="button" onclick="setDraftHouseDecision('${h.id}', 'wrong')"
+                                    class="min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold border transition ${decision === 'wrong' ? 'bg-rose-500 text-white border-rose-300' : 'bg-slate-900 text-rose-300 border-rose-500/30'}">
+                                    ✕ ${currentLang === 'en' ? 'Wrong' : 'Errata'} (0 pt)
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="mt-2 text-xs font-bold ${decision === 'correct' ? 'text-emerald-300' : 'text-slate-400'}">
+                                ${qData.evaluated ? (decision === 'correct' ? `✓ ${currentLang === 'en' ? 'Correct' : 'Corretta'} (+${ptsReward} pt)` : `✕ ${currentLang === 'en' ? 'No points' : '0 pt'}`) : ''}
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+
+            if (isAdmin) {
+                if (!qData.evaluated) {
+                    html += `
+                        <button type="button" onclick="confirmDailyQuestionPoints()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> ${currentLang === 'en' ? 'Confirm Answers & Add Points' : 'Conferma Risposte e Assegna Punti'}
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button type="button" onclick="reopenDailyQuestion()" class="w-full min-h-[42px] py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-amber-300 font-bold text-xs hover:bg-amber-500/15 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> ${currentLang === 'en' ? 'Reopen / Edit Answers' : 'Modifica / Riapri Valutazione'}
+                        </button>
+                    `;
+                }
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function confirmDailyQuestionPoints() {
+            if (!session.isAdmin) return;
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData || qData.evaluated) return;
+
+            const finalDecisions = {};
+            if (!roomState.logs) roomState.logs = [];
+
+            Object.values(HOUSES).forEach(h => {
+                const status = draftHouseDecisions[h.id] || 'wrong';
+                finalDecisions[h.id] = status;
+                if (status === 'correct') {
+                    const pts = h.id === 'ravenclaw' ? 20 : 10;
+                    roomState.logs.unshift({
+                        id: 'q_' + Date.now() + '_' + h.id,
+                        day: currentDay,
+                        type: 'question',
+                        house: h.id,
+                        playerId: null,
+                        points: pts,
+                        description: `${currentLang === 'en' ? 'Question of the Day' : 'Domanda del Giorno'} (${h.name[currentLang]})`,
+                        timestamp: Date.now()
+                    });
+                }
+            });
+
+            qData.decisions = finalDecisions;
+            qData.evaluated = true;
+            draftHouseDecisions = {};
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Points added to House Hourglasses!" : "Punti aggiunti alle Clessidre delle Casate!");
+        }
+
+        async function reopenDailyQuestion() {
+            if (!session.isAdmin) return;
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData) return;
+
+            roomState.logs = (roomState.logs || []).filter(l => !(l.type === 'question' && Number(l.day) === Number(currentDay)));
+            draftHouseDecisions = { ...(qData.decisions || {}) };
+            qData.evaluated = false;
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Evaluation reopened!" : "Valutazione riaperta e punti stornati!");
+        }
+
+        /* =========================================================
+           9. ASSEGNAZIONE BONUS / MALUS / LEZIONI (PULSANTI SINGOLI)
+        ========================================================= */
+        function populateAssignSelects() {
+            if (!roomState) return;
+            const players = Object.values(roomState.players);
+            const playerOpts = players.map(p => {
+                const h = HOUSES[p.house];
+                return `<option value="${p.id}">${h ? h.emoji : ''} ${p.name} (${h ? h.name[currentLang] : ''})</option>`;
+            }).join('');
+
+            const bPlayer = document.getElementById('bonus-player-select');
+            const mPlayer = document.getElementById('malus-player-select');
+            const prevBPlayer = bPlayer?.value;
+            const prevMPlayer = mPlayer?.value;
+            if (bPlayer) {
+                bPlayer.innerHTML = playerOpts;
+                if (prevBPlayer && roomState.players[prevBPlayer]) bPlayer.value = prevBPlayer;
+            }
+            if (mPlayer) {
+                mPlayer.innerHTML = playerOpts;
+                if (prevMPlayer && roomState.players[prevMPlayer]) mPlayer.value = prevMPlayer;
+            }
+
+            renderBonusButtons();
+            renderMalusButtons();
+            renderLessonButtons();
+            updateBonusPreview();
+            updateMalusPreview();
+        }
+
+        function renderBonusButtons() {
+            const grid = document.getElementById('bonus-items-grid');
+            if (!grid) return;
+            grid.innerHTML = BONUS_ITEMS.map(b => {
+                const isSel = selectedBonusId === b.id;
+                const hObj = b.house2x ? HOUSES[b.house2x] : null;
+                return `
+                    <button type="button" onclick="selectBonusItem('${b.id}')"
+                        class="min-h-[46px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400 text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-emerald-500/40'}">
+                        <span class="text-xs font-semibold leading-snug">${b.label[currentLang]}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${hObj ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${hObj.bgSoft} border ${hObj.borderClass} ${hObj.textClass}">${hObj.emoji} x2</span>` : ''}
+                            <span class="font-hogwarts text-xs font-extrabold ${isSel ? 'text-emerald-300' : 'text-amber-300'}">+${b.pts}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBonusItem(id) {
+            selectedBonusId = id;
+            renderBonusButtons();
+            updateBonusPreview();
+        }
+
+        function renderMalusButtons() {
+            const grid = document.getElementById('malus-items-grid');
+            if (!grid) return;
+            grid.innerHTML = MALUS_ITEMS.map(m => {
+                const isSel = selectedMalusId === m.id;
+                return `
+                    <button type="button" onclick="selectMalusItem('${m.id}')"
+                        class="min-h-[46px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-rose-500/20 border-rose-400 ring-1 ring-rose-400 text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-rose-500/40'}">
+                        <span class="text-xs font-semibold leading-snug">${m.label[currentLang]}</span>
+                        <span class="font-hogwarts text-xs font-extrabold shrink-0 ${isSel ? 'text-rose-300' : 'text-rose-400'}">${m.pts}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectMalusItem(id) {
+            selectedMalusId = id;
+            renderMalusButtons();
+            updateMalusPreview();
+        }
+
+        function renderLessonButtons() {
+            const subGrid = document.getElementById('lesson-subjects-grid');
+            if (subGrid) {
+                subGrid.innerHTML = LESSON_SUBJECTS.map(s => {
+                    const isSel = selectedLessonSubjectId === s.id;
+                    return `
+                        <button type="button" onclick="selectLessonSubject('${s.id}')"
+                            class="min-h-[44px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-sky-500/20 border-sky-400 ring-1 ring-sky-400 text-white font-bold' : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-sky-500/40'}">
+                            <span class="text-xs leading-snug">${s.name[currentLang]}</span>
+                            ${isSel ? '<i class="fa-solid fa-wand-sparkles text-sky-300 text-xs shrink-0"></i>' : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const houseGrid = document.getElementById('lesson-houses-grid');
+            if (houseGrid) {
+                houseGrid.innerHTML = Object.values(HOUSES).map(h => {
+                    const isSel = selectedLessonHouseId === h.id;
+                    return `
+                        <button type="button" onclick="selectLessonHouse('${h.id}')"
+                            class="min-h-[46px] flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${isSel ? `${h.bgSoft} ${h.borderClass} ring-2 ring-amber-400 text-white` : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-amber-500/40'}">
+                            <span class="text-base">${h.emoji}</span>
+                            <span class="font-hogwarts text-xs font-bold">${h.name[currentLang]}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function selectLessonSubject(id) {
+            selectedLessonSubjectId = id;
+            renderLessonButtons();
+        }
+
+        function selectLessonHouse(houseId) {
+            selectedLessonHouseId = houseId;
+            renderLessonButtons();
+        }
+
+        function updateBonusPreview() {
+            if (!roomState) return;
+            const pid = document.getElementById('bonus-player-select')?.value;
+            const player = roomState.players[pid];
+            const item = BONUS_ITEMS.find(b => b.id === selectedBonusId);
+            if (!player || !item) return;
+
+            let mult = 1;
+            const reasons = [];
+            if (item.house2x && item.house2x === player.house) {
+                mult *= 2;
+                reasons.push(`${HOUSES[player.house].emoji} x2`);
+            }
+            const prefectId = roomState.prefectsByDay && roomState.prefectsByDay[currentDay];
+            if (prefectId === player.id) {
+                mult *= 2;
+                reasons.push('🛡️ Prefetto x2');
+            }
+
+            const total = item.pts * mult;
+            const el = document.getElementById('bonus-calculated-pts');
+            if (el) el.textContent = `+${total} pt ${reasons.length ? `(${reasons.join(' • ')})` : ''}`;
+        }
+
+        function updateMalusPreview() {
+            const item = MALUS_ITEMS.find(m => m.id === selectedMalusId);
+            const el = document.getElementById('malus-calculated-pts');
+            if (el && item) el.textContent = `${item.pts} pt`;
+        }
+
+        async function submitBonus() {
+            const pid = document.getElementById('bonus-player-select').value;
+            const player = roomState.players[pid];
+            const item = BONUS_ITEMS.find(b => b.id === selectedBonusId);
+            if (!player || !item) return;
+
+            let mult = 1;
+            if (item.house2x && item.house2x === player.house) mult *= 2;
+            if (roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id) mult *= 2;
+
+            const finalPts = item.pts * mult;
+            if (!roomState.logs) roomState.logs = [];
+            roomState.logs.unshift({
+                id: 'b_' + Date.now(),
+                day: currentDay,
+                type: 'bonus',
+                house: player.house,
+                playerId: player.id,
+                playerName: player.name,
+                points: finalPts,
+                description: `${player.name}: ${item.label[currentLang]}${mult > 1 ? ` (x${mult})` : ''}`,
+                timestamp: Date.now()
+            });
+
+            await persistRoomState();
+            renderAll();
+            showToast(`✨ +${finalPts} pt a ${player.name}!`);
+        }
+
+        async function submitMalus() {
+            const pid = document.getElementById('malus-player-select').value;
+            const player = roomState.players[pid];
+            const item = MALUS_ITEMS.find(m => m.id === selectedMalusId);
+            if (!player || !item) return;
+
+            if (!roomState.logs) roomState.logs = [];
+            roomState.logs.unshift({
+                id: 'm_' + Date.now(),
+                day: currentDay,
+                type: 'malus',
+                house: player.house,
+                playerId: player.id,
+                playerName: player.name,
+                points: item.pts,
+                description: `${player.name}: ${item.label[currentLang]}`,
+                timestamp: Date.now()
+            });
+
+            await persistRoomState();
+            renderAll();
+            showToast(`⚡ ${item.pts} pt a ${player.name}`);
+        }
+
+        function selectLessonRank(rank) {
+            selectedLessonRank = rank;
+            document.querySelectorAll('.rank-btn').forEach(btn => {
+                const r = Number(btn.getAttribute('data-rank'));
+                if (r === rank) {
+                    btn.className = "rank-btn min-h-[44px] py-2.5 rounded-xl border border-amber-400 bg-amber-500/25 text-amber-200 text-xs font-bold";
+                } else {
+                    btn.className = "rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold";
+                }
+            });
+        }
+
+        async function submitLessonResult() {
+            const sub = LESSON_SUBJECTS.find(s => s.id === selectedLessonSubjectId);
+            const house = HOUSES[selectedLessonHouseId];
+            if (!sub || !house) return;
+
+            const pts = RANK_POINTS[selectedLessonRank] || 5;
+            if (!roomState.logs) roomState.logs = [];
+            roomState.logs.unshift({
+                id: 'l_' + Date.now(),
+                day: currentDay,
+                type: 'lesson',
+                house: selectedLessonHouseId,
+                playerId: null,
+                points: pts,
+                description: `${house.name[currentLang]} (${selectedLessonRank}°) — ${sub.name[currentLang]}`,
+                timestamp: Date.now()
+            });
+
+            await persistRoomState();
+            renderAll();
+            showToast(`📚 +${pts} pt a ${house.name[currentLang]}!`);
+        }
+
+        /* =========================================================
+           10. CLASSIFICA, REGISTRO, RIEPILOGO FINALE & REGOLAMENTO
+        ========================================================= */
+        function renderLeaderboard() {
+            const { playerTotals } = computeScores();
+            const list = document.getElementById('students-leaderboard-list');
+            const sorted = Object.values(roomState.players)
+                .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            list.innerHTML = sorted.map((p, idx) => {
+                const h = HOUSES[p.house] || HOUSES.gryffindor;
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border ${h.borderClass}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-hogwarts text-xs font-extrabold text-amber-300 w-6 text-center">${medal}</span>
+                            <span class="text-base">${h.emoji}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${p.name}</div>
+                                <div class="text-[11px] ${h.textClass}">${h.name[currentLang]}</div>
+                            </div>
+                        </div>
+                        <span class="font-hogwarts text-sm font-black text-amber-300 shrink-0">${p.pts} pt</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActivityLog() {
+            const logs = roomState.logs || [];
+            document.getElementById('log-count-badge').textContent = `${logs.length} ${currentLang === 'en' ? 'entries' : 'movimenti'}`;
+            const list = document.getElementById('activity-log-list');
+
+            if (!logs.length) {
+                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-6">${currentLang === 'en' ? 'No points recorded yet.' : 'Nessun punto ancora registrato sulla pergamena.'}</p>`;
+                return;
+            }
+
+            list.innerHTML = logs.map(entry => {
+                const h = HOUSES[entry.house] || HOUSES.gryffindor;
+                const pos = entry.points >= 0;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm shrink-0">${h.emoji}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs text-slate-100 font-medium truncate">${entry.description}</div>
+                                <div class="text-[10px] text-slate-400">${currentLang === 'en' ? 'Day' : 'Giorno'} ${entry.day || 1} • ${h.name[currentLang]}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-hogwarts text-xs font-black ${pos ? 'text-emerald-300' : 'text-rose-400'}">${pos ? '+' : ''}${entry.points} pt</span>
+                            ${session.isAdmin ? `<button type="button" onclick="deleteLogEntry('${entry.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can text-[11px]"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function deleteLogEntry(id) {
+            if (!session.isAdmin) return;
+            roomState.logs = (roomState.logs || []).filter(l => l.id !== id);
+            await persistRoomState();
+            renderAll();
+        }
+
+        function openSummaryModal() {
+            const { houseTotals, playerTotals } = computeScores();
+
+            // 1. Prima i giocatori con più punti
+            const sortedPlayers = Object.values(roomState.players)
+                .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            document.getElementById('summary-players-list').innerHTML = sortedPlayers.map((p, i) => {
+                const h = HOUSES[p.house] || HOUSES.gryffindor;
+                const badge = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs font-bold text-white truncate">${badge} ${h.emoji} ${p.name}</span>
+                        <span class="font-hogwarts text-xs font-black text-amber-300 shrink-0">${p.pts} pt</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Poi la Casata Vincitrice
+            const sortedHouses = Object.values(HOUSES)
+                .map(h => ({ ...h, pts: houseTotals[h.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            const winner = sortedHouses[0];
+            document.getElementById('summary-winning-house').innerHTML = `
+                <div class="text-4xl mb-1">${winner.emoji}</div>
+                <div class="font-hogwarts text-xl font-black ${winner.textClass}">${winner.name[currentLang]}</div>
+                <div class="font-hogwarts text-sm font-extrabold text-amber-200 mt-0.5">${winner.pts} ${currentLang === 'en' ? 'Points' : 'Punti Totali'}</div>
+            `;
+
+            document.getElementById('summary-houses-breakdown').innerHTML = sortedHouses.map(h => `
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/80 border ${h.borderClass} text-xs">
+                    <span class="font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}</span>
+                    <span class="font-hogwarts font-extrabold text-white">${h.pts}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('modal-summary').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('modal-summary').classList.add('hidden');
+        }
+
+        function renderRulesContent() {
+            const box = document.getElementById('rules-content-body');
+            if (!box) return;
+            if (currentLang === 'en') {
+                box.innerHTML = `
+                    <p>Every wizard and witch earns or loses points for their House during the Christmas festivities at Hogwarts.</p>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/25 space-y-1.5">
+                        <div class="font-hogwarts font-bold text-amber-300">✦ House x2 Special Bonuses</div>
+                        <p>🦁 <strong>Gryffindor:</strong> Open sparkling wine without spilling (+10 → +20), Make a toast or dinner speech (+5 → +10).</p>
+                        <p>🦅 <strong>Ravenclaw:</strong> Make the bed (+5 → +10), Question of the Day (+20 pt).</p>
+                        <p>🐍 <strong>Slytherin:</strong> Win a board game (+10 → +20), Unmask another player's penalty (+5 → +10).</p>
+                        <p>🦡 <strong>Hufflepuff:</strong> Make tea for everyone (+10 → +20), Wrap at least 3 Christmas gifts (+5 → +10).</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/25">
+                        <div class="font-hogwarts font-bold text-amber-300 mb-1">🛡️ Prefect of the Day</div>
+                        <p>Each player can be appointed Prefect only once per tournament and doubles all their personal Bonus points (x2).</p>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <p>Ogni mago e strega guadagna o perde punti per la propria Casata durante le festività natalizie a Hogwarts.</p>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/25 space-y-1.5">
+                        <div class="font-hogwarts font-bold text-amber-300">✦ Bonus Speciali x2 di Casata</div>
+                        <p>🦁 <strong>Grifondoro:</strong> Aprire lo spumante senza sporcare (+10 → +20), Fare un brindisi o un discorso a tavola (+5 → +10).</p>
+                        <p>🦅 <strong>Corvonero:</strong> Rifare il letto (+5 → +10), Domanda del Giorno (+20 pt).</p>
+                        <p>🐍 <strong>Serpeverde:</strong> Vincere un gioco da tavolo (+10 → +20), Smascherare un malus di un altro giocatore (+5 → +10).</p>
+                        <p>🦡 <strong>Tassorosso:</strong> Preparare il tè per tutti (+10 → +20), Incartare almeno 3 pacchetti regalo (+5 → +10).</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-amber-500/25">
+                        <div class="font-hogwarts font-bold text-amber-300 mb-1">🛡️ Prefetto del Giorno</div>
+                        <p>Ogni giocatore può essere nominato Prefetto una sola volta in tutta la competizione e raddoppia (x2) i propri Bonus.</p>
+                    </div>
+                `;
+            }
+        }
+
+        /* =========================================================
+           11. NAVIGAZIONE TAB, MODALI, EFFETTI MAGICI
+        ========================================================= */
+        function switchTab(tab) {
+            ['hourglasses', 'assign', 'leaderboard', 'log', 'rules'].forEach(t => {
+                document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+                const nav = document.getElementById('nav-' + t);
+                if (t === tab) {
+                    nav.className = "nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-500/15";
+                } else {
+                    nav.className = "nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200";
+                }
+            });
+        }
+
+        function switchAssignSubtab(sub) {
+            ['bonus', 'malus', 'lessons', 'question'].forEach(s => {
+                document.getElementById('assign-panel-' + s).classList.toggle('hidden', s !== sub);
+                const btn = document.getElementById('subtab-btn-' + s);
+                if (s === sub) {
+                    btn.className = "min-h-[44px] py-2 rounded-xl text-xs font-bold transition bg-amber-500/25 text-amber-300 border border-amber-400/45";
+                } else {
+                    btn.className = "min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-200";
+                }
+            });
+        }
+
+        function copyRoomCode() {
+            if (!session) return;
+            const code = session.roomCode;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch {}
+            document.body.removeChild(ta);
+            showToast(`Codice stanza ${code} copiato!`);
+        }
+
+        function openTutorial() { document.getElementById('modal-tutorial').classList.remove('hidden'); }
+        function closeTutorial() { document.getElementById('modal-tutorial').classList.add('hidden'); }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('magic-toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        /* =========================================================
+           12. EFFETTO POLVERE DI STELLE & SCINTILLE DI BACCHETTA
+        ========================================================= */
+        function initStardustCanvas() {
+            try {
+                const canvas = document.getElementById('stardust-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                let w = canvas.width = window.innerWidth;
+                let h = canvas.height = window.innerHeight;
+
+                window.addEventListener('resize', () => {
+                    w = canvas.width = window.innerWidth;
+                    h = canvas.height = window.innerHeight;
+                });
+
+                const particles = Array.from({ length: 55 }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 1.9 + 0.5,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: Math.random() * 0.35 + 0.1,
+                    gold: Math.random() > 0.35,
+                    alpha: Math.random() * 0.7 + 0.2
+                }));
+
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+                    for (const p of particles) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.y > h) { p.y = -5; p.x = Math.random() * w; }
+                        if (p.x > w) p.x = 0;
+                        if (p.x < 0) p.x = w;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = p.gold
+                            ? `rgba(251, 191, 36, ${p.alpha})`
+                            : `rgba(226, 232, 240, ${p.alpha * 0.75})`;
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            } catch (e) {
+                console.warn("Canvas stardust:", e);
+            }
+        }
+
+        // Scintille dorate al tocco sullo schermo
+        document.addEventListener('pointerdown', (e) => {
+            for (let i = 0; i < 5; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'wand-spark';
+                spark.style.left = e.clientX + 'px';
+                spark.style.top = e.clientY + 'px';
+                spark.style.setProperty('--dx', ((Math.random() - 0.5) * 42) + 'px');
+                spark.style.setProperty('--dy', ((Math.random() - 0.5) * 42) + 'px');
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 650);
+            }
+        });
+
+        /* =========================================================
+           13. AVVIO INIZIALE
+        ========================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            initStardustCanvas();
+            applyTranslations();
+
+            if (session && session.roomCode) {
+                const cached = loadLocalRoom(session.roomCode);
+                if (cached) {
+                    roomState = normalizeRoomState(cached);
+                    enterApp();
+                } else if (db) {
+                    db.ref('rooms/' + session.roomCode).once('value').then(snap => {
+                        if (snap.val()) {
+                            roomState = normalizeRoomState(snap.val());
+                            enterApp();
+                        }
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+</body>
+</html>
