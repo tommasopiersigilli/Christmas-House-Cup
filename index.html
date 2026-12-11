@@ -634,25 +634,30 @@
     </div>
 
     <!-- =========================================================
-         MODALE GUIDA RAPIDA
+         MODALE TUTORIAL DI BENVENUTO (5 PAGINE + SCELTA LINGUA)
     ========================================================== -->
-    <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="parchment-box rounded-3xl max-w-md w-full p-5 border border-amber-400/45 space-y-3">
-            <div class="flex items-center justify-between">
-                <h3 class="font-hogwarts text-base font-bold text-amber-300">
-                    <i class="fa-solid fa-hat-wizard mr-1.5"></i>Guida alla Coppa delle Case
-                </h3>
-                <button type="button" onclick="closeTutorial()" class="w-8 h-8 rounded-full bg-slate-900 text-slate-300 flex items-center justify-center">
-                    <i class="fa-solid fa-xmark"></i>
+    <div id="modal-tutorial" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="parchment-box rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-amber-400/50 gold-glow space-y-4 my-auto">
+            <!-- Header Tutorial con Indicatori Pagina -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5" id="tutorial-dots"></div>
+                <button type="button" onclick="closeTutorial()" class="w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
-            <ul class="text-xs text-slate-200 space-y-2 leading-relaxed">
-                <li><strong class="text-amber-300">1. Stanza Famiglia:</strong> Chi crea il torneo diventa <strong>Admin</strong> e condivide il codice di 5 lettere su WhatsApp.</li>
-                <li><strong class="text-amber-300">2. Prefetto del Giorno:</strong> Ogni giocatore può essere nominato Prefetto <strong>1 sola volta</strong> in tutto il torneo e raddoppia i propri Bonus (x2).</li>
-                <li><strong class="text-amber-300">3. Bonus x2 di Casata:</strong> Ogni Casata ha imprese speciali che valgono il doppio anche per i non-Prefetti (fino a x4 per il Prefetto!).</li>
-                <li><strong class="text-amber-300">4. Domanda del Giorno:</strong> L'Admin pubblica il quesito, i giocatori rispondono dalle Clessidre e l'Admin assegna +10 pt (+20 pt Corvonero).</li>
-            </ul>
-            <button type="button" onclick="closeTutorial()" class="w-full min-h-[44px] py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">Ho capito!</button>
+
+            <!-- Contenuto Dinamico Pagina Tutorial -->
+            <div id="tutorial-step-content" class="min-h-[210px] flex flex-col justify-center space-y-3"></div>
+
+            <!-- Controlli Navigazione Tutorial -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
+                <button type="button" id="tutorial-prev-btn" onclick="prevTutorialStep()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-xs hover:border-amber-400/50 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> <span id="tutorial-prev-label">Indietro</span>
+                </button>
+                <button type="button" id="tutorial-next-btn" onclick="nextTutorialStep()" class="min-h-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-95 transition">
+                    <span id="tutorial-next-label">Avanti</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -922,6 +927,9 @@
             localStorage.setItem('hogwarts_lang', lang);
             applyTranslations();
             renderAll();
+            if (!document.getElementById('modal-tutorial').classList.contains('hidden')) {
+                renderTutorialStep();
+            }
         }
 
         function applyTranslations() {
@@ -934,50 +942,73 @@
             const btnIt = document.getElementById('lang-btn-it');
             const btnEn = document.getElementById('lang-btn-en');
             if (btnIt && btnEn) {
-                if (currentLang === 'it') {
-                    btnIt.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
-                    btnEn.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300";
-                } else {
-                    btnEn.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950";
-                    btnIt.className = "min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300";
-                }
+                btnIt.className = currentLang === 'it'
+                    ? 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950'
+                    : 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300';
+                btnEn.className = currentLang === 'en'
+                    ? 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950'
+                    : 'min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300';
             }
+
+            const submitLabel = document.getElementById('auth-submit-label');
+            if (submitLabel) {
+                submitLabel.textContent = authMode === 'create'
+                    ? (currentLang === 'en' ? 'Start House Cup' : 'Inizia la Coppa delle Case')
+                    : (currentLang === 'en' ? 'Enter Great Hall' : 'Entra nella Sala Grande');
+            }
+
             renderHouseSelector();
-            populateAssignSelects();
             renderRulesContent();
         }
 
         /* =========================================================
-           4. STATO PARTITA & SINCRONIZZAZIONE FIREBASE CON TIMEOUT
+           4. STATO SESSIONE, STANZA & HELPERS LOCALSTORAGE / TOAST
         ========================================================= */
+        let session = null;
+        try {
+            const savedSession = localStorage.getItem('hogwarts_session');
+            if (savedSession) session = JSON.parse(savedSession);
+        } catch {}
+
+        let roomState = null;
+        let roomRef = null;
         let authMode = 'create';
         let selectedAuthHouse = 'gryffindor';
+        let currentDay = 1;
         let selectedBonusId = BONUS_ITEMS[0].id;
         let selectedMalusId = MALUS_ITEMS[0].id;
         let selectedLessonSubjectId = LESSON_SUBJECTS[0].id;
         let selectedLessonHouseId = 'gryffindor';
         let selectedLessonRank = 1;
-        let currentDay = 1;
         let draftHouseDecisions = {};
+        let toastTimer = null;
 
-        let session = JSON.parse(localStorage.getItem('hogwarts_session') || 'null');
-        let roomState = null;
-        let roomRef = null;
+        function showToast(msg) {
+            const toast = document.getElementById('magic-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
 
-        function withTimeout(promise, ms = 3200) {
+        function withTimeout(promise, ms) {
             return Promise.race([
                 promise,
-                new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms))
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), ms))
             ]);
         }
 
         function saveLocalRoom(code, state) {
-            localStorage.setItem('hogwarts_room_' + code, JSON.stringify(state));
+            try {
+                localStorage.setItem('hogwarts_room_' + code, JSON.stringify(state));
+            } catch {}
         }
 
         function loadLocalRoom(code) {
             try {
-                return JSON.parse(localStorage.getItem('hogwarts_room_' + code) || 'null');
+                const raw = localStorage.getItem('hogwarts_room_' + code);
+                return raw ? JSON.parse(raw) : null;
             } catch {
                 return null;
             }
@@ -1602,13 +1633,22 @@
             const mPlayer = document.getElementById('malus-player-select');
             const prevBPlayer = bPlayer?.value;
             const prevMPlayer = mPlayer?.value;
+            const defaultPlayerId = (session && session.playerId && roomState.players[session.playerId]) ? session.playerId : '';
             if (bPlayer) {
                 bPlayer.innerHTML = playerOpts;
-                if (prevBPlayer && roomState.players[prevBPlayer]) bPlayer.value = prevBPlayer;
+                if (prevBPlayer && roomState.players[prevBPlayer]) {
+                    bPlayer.value = prevBPlayer;
+                } else if (defaultPlayerId) {
+                    bPlayer.value = defaultPlayerId;
+                }
             }
             if (mPlayer) {
                 mPlayer.innerHTML = playerOpts;
-                if (prevMPlayer && roomState.players[prevMPlayer]) mPlayer.value = prevMPlayer;
+                if (prevMPlayer && roomState.players[prevMPlayer]) {
+                    mPlayer.value = prevMPlayer;
+                } else if (defaultPlayerId) {
+                    mPlayer.value = defaultPlayerId;
+                }
             }
 
             renderBonusButtons();
@@ -2009,16 +2049,170 @@
             showToast(`Codice stanza ${code} copiato!`);
         }
 
-        function openTutorial() { document.getElementById('modal-tutorial').classList.remove('hidden'); }
-        function closeTutorial() { document.getElementById('modal-tutorial').classList.add('hidden'); }
+        let tutorialStep = 0;
 
-        let toastTimer = null;
-        function showToast(msg) {
-            const el = document.getElementById('magic-toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        const TUTORIAL_PAGES = {
+            it: [
+                {
+                    isLangStep: true,
+                    icon: 'fa-language',
+                    title: 'Scegli la tua Lingua • Choose Your Language',
+                    body: 'Seleziona la lingua per iniziare la tua avventura natalizia a Hogwarts.'
+                },
+                {
+                    icon: 'fa-hat-wizard',
+                    title: 'Benvenuto alla Scuola di Magia e Stregoneria di Hogwarts!',
+                    body: 'Le porte di Hogwarts si sono aperte! Durante queste festività, tu e gli altri studenti sarete chiamati a rappresentare una delle quattro casate nella corsa alla conquista della Coppa delle Case.'
+                },
+                {
+                    icon: 'fa-scroll',
+                    title: 'La Corsa verso la Coppa delle Case',
+                    body: 'Ogni vostra azione potrà fare la differenza: conquistare punti, affrontare le sfide e dimostrare il valore della vostra casata!\n\nIl Registro ufficiale raccoglie tutti i punti conquistati e persi dagli studenti. Potrai consultare in qualsiasi momento la classifica delle casate: Bonus, Malus e risultati delle lezioni contribuiranno alla scalata verso la vittoria.'
+                },
+                {
+                    icon: 'fa-shield-halved',
+                    title: 'Ogni gesto può fare la differenza!',
+                    body: 'Non servono bacchette per guadagnare punti: anche le piccole imprese quotidiane possono contribuire alla vittoria! Dal preparare il tè per tutti al partecipare alle attività, ogni studente avrà diverse occasioni per ottenere bonus.\n\nAttenzione però: disattenzioni o comportamenti poco degni di Hogwarts potrebbero costarti preziosi punti!\n\nRicorda: Per un giorno durante la competizione potrai proclamarti prefetto raddoppiando così tutti i bonus e i malus ricevuti durante la giornata. La nomina deve essere dichiarata ad inizio giornata!'
+                },
+                {
+                    icon: 'fa-trophy',
+                    title: 'È il momento di dimostrare il tuo talento!',
+                    body: 'Durante le festività si terranno speciali lezioni di Hogwarts, ognuna dedicata ad una diversa disciplina magica: affronta le sfide e conquista punti preziosi!\n\nAl termine della competizione, tutti i punti verranno sommati. La casata con il punteggio più alto conquisterà l\'ambita Coppa delle Case!'
+                }
+            ],
+            en: [
+                {
+                    isLangStep: true,
+                    icon: 'fa-language',
+                    title: 'Choose Your Language • Scegli la tua Lingua',
+                    body: 'Select your preferred language to begin your Christmas adventure at Hogwarts.'
+                },
+                {
+                    icon: 'fa-hat-wizard',
+                    title: 'Welcome to Hogwarts School of Witchcraft and Wizardry!',
+                    body: 'The doors of Hogwarts have opened! During these holidays, you and your fellow students will be called upon to represent one of the four Houses in the race to win the House Cup.'
+                },
+                {
+                    icon: 'fa-scroll',
+                    title: 'The Race for the House Cup',
+                    body: 'Every action you take can make a difference: earn points, face challenges, and prove the worth of your House!\n\nThe official Scroll records all points gained and lost by students. You can check the House standings at any time: Bonuses, Penalties, and lesson results will all contribute to your climb to victory.'
+                },
+                {
+                    icon: 'fa-shield-halved',
+                    title: 'Every gesture can make a difference!',
+                    body: 'You don\'t need wands to earn points: even small everyday deeds can contribute to victory! From making tea for everyone to joining activities, every student will have many opportunities to earn bonuses.\n\nBeware, however: carelessness or behavior unworthy of Hogwarts could cost you precious points!\n\nRemember: For one day during the competition you may declare yourself Prefect, doubling all bonuses and penalties received during that day. The appointment must be declared at the start of the day!'
+                },
+                {
+                    icon: 'fa-trophy',
+                    title: 'It is time to prove your talent!',
+                    body: 'During the holidays, special Hogwarts lessons will be held, each dedicated to a different magical discipline: take on the challenges and win precious points!\n\nAt the end of the competition, all points will be totaled. The House with the highest score will claim the coveted House Cup!'
+                }
+            ]
+        };
+
+        function renderTutorialStep() {
+            const pages = TUTORIAL_PAGES[currentLang] || TUTORIAL_PAGES.it;
+            const page = pages[tutorialStep] || pages[0];
+
+            // Indicatori punti pagina (0..4)
+            const dotsEl = document.getElementById('tutorial-dots');
+            if (dotsEl) {
+                dotsEl.innerHTML = pages.map((_, idx) => `
+                    <button type="button" onclick="goToTutorialStep(${idx})"
+                        class="h-2 rounded-full transition-all ${idx === tutorialStep ? 'w-6 bg-amber-400' : 'w-2 bg-slate-700 hover:bg-slate-500'}"></button>
+                `).join('');
+            }
+
+            const contentEl = document.getElementById('tutorial-step-content');
+            if (contentEl) {
+                if (page.isLangStep) {
+                    contentEl.innerHTML = `
+                        <div class="text-center space-y-2">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300 text-2xl">
+                                <i class="fa-solid ${page.icon}"></i>
+                            </div>
+                            <h3 class="font-hogwarts text-base font-extrabold text-amber-200 leading-snug">${page.title}</h3>
+                            <p class="text-xs text-slate-300">${page.body}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="button" onclick="selectTutorialLanguage('it')"
+                                class="min-h-[58px] p-3 rounded-2xl border flex flex-col items-center justify-center gap-1 transition active:scale-95 ${currentLang === 'it' ? 'bg-amber-500/25 border-amber-400 ring-2 ring-amber-400 text-white shadow-lg' : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-amber-500/40'}">
+                                <span class="text-xl">🇮🇹</span>
+                                <span class="font-hogwarts text-xs font-extrabold">ITALIANO</span>
+                            </button>
+                            <button type="button" onclick="selectTutorialLanguage('en')"
+                                class="min-h-[58px] p-3 rounded-2xl border flex flex-col items-center justify-center gap-1 transition active:scale-95 ${currentLang === 'en' ? 'bg-amber-500/25 border-amber-400 ring-2 ring-amber-400 text-white shadow-lg' : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-amber-500/40'}">
+                                <span class="text-xl">🇬🇧</span>
+                                <span class="font-hogwarts text-xs font-extrabold">ENGLISH</span>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    const paragraphs = page.body.split('\n\n').map(p => `<p class="text-xs sm:text-[13px] text-slate-200 leading-relaxed">${p}</p>`).join('');
+                    contentEl.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300 text-lg shrink-0">
+                                <i class="fa-solid ${page.icon}"></i>
+                            </div>
+                            <h3 class="font-hogwarts text-sm sm:text-base font-extrabold text-amber-200 leading-snug">${page.title}</h3>
+                        </div>
+                        <div class="space-y-2.5 bg-slate-950/70 p-3.5 rounded-2xl border border-amber-500/20 max-h-[52vh] overflow-y-auto">
+                            ${paragraphs}
+                        </div>
+                    `;
+                }
+            }
+
+            const prevBtn = document.getElementById('tutorial-prev-btn');
+            const prevLabel = document.getElementById('tutorial-prev-label');
+            const nextLabel = document.getElementById('tutorial-next-label');
+
+            if (prevBtn) prevBtn.classList.toggle('invisible', tutorialStep === 0);
+            if (prevLabel) prevLabel.textContent = currentLang === 'en' ? 'Back' : 'Indietro';
+            if (nextLabel) {
+                if (tutorialStep === pages.length - 1) {
+                    nextLabel.textContent = currentLang === 'en' ? 'Enter Hogwarts' : 'Inizia';
+                } else {
+                    nextLabel.textContent = currentLang === 'en' ? 'Next' : 'Avanti';
+                }
+            }
+        }
+
+        function selectTutorialLanguage(lang) {
+            setLanguage(lang);
+        }
+
+        function goToTutorialStep(step) {
+            tutorialStep = step;
+            renderTutorialStep();
+        }
+
+        function prevTutorialStep() {
+            if (tutorialStep > 0) {
+                tutorialStep--;
+                renderTutorialStep();
+            }
+        }
+
+        function nextTutorialStep() {
+            const pages = TUTORIAL_PAGES[currentLang] || TUTORIAL_PAGES.it;
+            if (tutorialStep < pages.length - 1) {
+                tutorialStep++;
+                renderTutorialStep();
+            } else {
+                closeTutorial();
+            }
+        }
+
+        function openTutorial(startStep = 0) {
+            tutorialStep = startStep;
+            renderTutorialStep();
+            document.getElementById('modal-tutorial').classList.remove('hidden');
+        }
+
+        function closeTutorial() {
+            localStorage.setItem('hogwarts_tutorial_seen', '1');
+            document.getElementById('modal-tutorial').classList.add('hidden');
         }
 
         /* =========================================================
@@ -2091,6 +2285,10 @@
         window.addEventListener('DOMContentLoaded', () => {
             initStardustCanvas();
             applyTranslations();
+
+            if (!localStorage.getItem('hogwarts_tutorial_seen')) {
+                openTutorial(0);
+            }
 
             if (session && session.roomCode) {
                 const cached = loadLocalRoom(session.roomCode);
