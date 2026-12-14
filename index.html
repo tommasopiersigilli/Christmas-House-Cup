@@ -566,6 +566,69 @@
                 </div>
 
                 <div id="rules-content-body" class="space-y-3 text-xs text-slate-200 leading-relaxed"></div>
+
+                <!-- Pannello Admin: Gestione Bonus e Malus Personalizzati -->
+                <div id="admin-custom-rules-panel" class="hidden pt-3 border-t border-amber-500/30 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-hogwarts text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span id="admin-rules-panel-title">Gestione Bonus e Malus (Admin)</span>
+                        </h3>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200">Admin</span>
+                    </div>
+
+                    <!-- Form Aggiungi Nuovo Bonus o Malus -->
+                    <div class="p-3 rounded-2xl bg-slate-950/85 border border-amber-500/25 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="custom-rule-type-bonus" onclick="setCustomRuleType('bonus')"
+                                class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-500/25 border-emerald-400 text-emerald-200">
+                                <i class="fa-solid fa-plus mr-1"></i>Bonus
+                            </button>
+                            <button type="button" id="custom-rule-type-malus" onclick="setCustomRuleType('malus')"
+                                class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-slate-900 border-slate-700 text-slate-300">
+                                <i class="fa-solid fa-minus mr-1"></i>Malus
+                            </button>
+                        </div>
+
+                        <div>
+                            <input type="text" id="custom-rule-name" placeholder="Nome del Bonus o Malus..."
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1" id="custom-rule-pts-label">Punti (es. 10)</label>
+                                <input type="number" id="custom-rule-pts" min="1" max="500" placeholder="10"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                            </div>
+                            <div id="custom-rule-house2x-wrap">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bonus x2 Casata</label>
+                                <select id="custom-rule-house2x" class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-slate-200 focus:outline-none">
+                                    <option value="">Nessuna</option>
+                                    <option value="gryffindor">🦁 Grifondoro</option>
+                                    <option value="slytherin">🐍 Serpeverde</option>
+                                    <option value="hufflepuff">🦡 Tassorosso</option>
+                                    <option value="ravenclaw">🦅 Corvonero</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="addCustomRuleItem()" class="w-full min-h-[42px] py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow hover:brightness-110 active:scale-[0.99] transition">
+                            <i class="fa-solid fa-circle-plus mr-1"></i> <span id="custom-rule-add-btn-text">Aggiungi alla Lista</span>
+                        </button>
+                    </div>
+
+                    <!-- Liste Bonus & Malus Attivi con Rimuovi -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300" id="admin-active-bonus-header">Bonus Attivi (tocca il cestino per rimuovere)</div>
+                        <div id="admin-rules-bonus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300" id="admin-active-malus-header">Malus Attivi (tocca il cestino per rimuovere)</div>
+                        <div id="admin-rules-malus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1053,8 +1116,26 @@
                 players: raw.players || {},
                 prefectsByDay: raw.prefectsByDay || {},
                 logs: Array.isArray(raw.logs) ? raw.logs : (raw.logs ? Object.values(raw.logs) : []),
-                dailyQuestions: raw.dailyQuestions || {}
+                dailyQuestions: raw.dailyQuestions || {},
+                customBonuses: Array.isArray(raw.customBonuses) ? raw.customBonuses : (raw.customBonuses ? Object.values(raw.customBonuses) : []),
+                customMaluses: Array.isArray(raw.customMaluses) ? raw.customMaluses : (raw.customMaluses ? Object.values(raw.customMaluses) : []),
+                hiddenBonusIds: Array.isArray(raw.hiddenBonusIds) ? raw.hiddenBonusIds : (raw.hiddenBonusIds ? Object.values(raw.hiddenBonusIds) : []),
+                hiddenMalusIds: Array.isArray(raw.hiddenMalusIds) ? raw.hiddenMalusIds : (raw.hiddenMalusIds ? Object.values(raw.hiddenMalusIds) : [])
             };
+        }
+
+        function getActiveBonusItems() {
+            const hidden = new Set((roomState && roomState.hiddenBonusIds) || []);
+            const base = BONUS_ITEMS.filter(b => !hidden.has(b.id));
+            const custom = (roomState && roomState.customBonuses) || [];
+            return [...base, ...custom];
+        }
+
+        function getActiveMalusItems() {
+            const hidden = new Set((roomState && roomState.hiddenMalusIds) || []);
+            const base = MALUS_ITEMS.filter(m => !hidden.has(m.id));
+            const custom = (roomState && roomState.customMaluses) || [];
+            return [...base, ...custom];
         }
 
         /* =========================================================
@@ -1278,6 +1359,7 @@
             renderDailyQuestionAdminPanel();
             renderLeaderboard();
             renderActivityLog();
+            renderAdminRulesManager();
         }
 
         function renderDaysAndPrefect() {
@@ -1661,13 +1743,17 @@
         function renderBonusButtons() {
             const grid = document.getElementById('bonus-items-grid');
             if (!grid) return;
-            grid.innerHTML = BONUS_ITEMS.map(b => {
+            const activeBonuses = getActiveBonusItems();
+            if (activeBonuses.length && !activeBonuses.some(b => b.id === selectedBonusId)) {
+                selectedBonusId = activeBonuses[0].id;
+            }
+            grid.innerHTML = activeBonuses.map(b => {
                 const isSel = selectedBonusId === b.id;
                 const hObj = b.house2x ? HOUSES[b.house2x] : null;
                 return `
                     <button type="button" onclick="selectBonusItem('${b.id}')"
                         class="min-h-[46px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400 text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-emerald-500/40'}">
-                        <span class="text-xs font-semibold leading-snug">${b.label[currentLang]}</span>
+                        <span class="text-xs font-semibold leading-snug">${b.label[currentLang] || b.label.it}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${hObj ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${hObj.bgSoft} border ${hObj.borderClass} ${hObj.textClass}">${hObj.emoji} x2</span>` : ''}
                             <span class="font-hogwarts text-xs font-extrabold ${isSel ? 'text-emerald-300' : 'text-amber-300'}">+${b.pts}</span>
@@ -1686,12 +1772,16 @@
         function renderMalusButtons() {
             const grid = document.getElementById('malus-items-grid');
             if (!grid) return;
-            grid.innerHTML = MALUS_ITEMS.map(m => {
+            const activeMaluses = getActiveMalusItems();
+            if (activeMaluses.length && !activeMaluses.some(m => m.id === selectedMalusId)) {
+                selectedMalusId = activeMaluses[0].id;
+            }
+            grid.innerHTML = activeMaluses.map(m => {
                 const isSel = selectedMalusId === m.id;
                 return `
                     <button type="button" onclick="selectMalusItem('${m.id}')"
                         class="min-h-[46px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-rose-500/20 border-rose-400 ring-1 ring-rose-400 text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-rose-500/40'}">
-                        <span class="text-xs font-semibold leading-snug">${m.label[currentLang]}</span>
+                        <span class="text-xs font-semibold leading-snug">${m.label[currentLang] || m.label.it}</span>
                         <span class="font-hogwarts text-xs font-extrabold shrink-0 ${isSel ? 'text-rose-300' : 'text-rose-400'}">${m.pts}</span>
                     </button>
                 `;
@@ -1748,7 +1838,7 @@
             if (!roomState) return;
             const pid = document.getElementById('bonus-player-select')?.value;
             const player = roomState.players[pid];
-            const item = BONUS_ITEMS.find(b => b.id === selectedBonusId);
+            const item = getActiveBonusItems().find(b => b.id === selectedBonusId);
             if (!player || !item) return;
 
             let mult = 1;
@@ -1769,7 +1859,7 @@
         }
 
         function updateMalusPreview() {
-            const item = MALUS_ITEMS.find(m => m.id === selectedMalusId);
+            const item = getActiveMalusItems().find(m => m.id === selectedMalusId);
             const el = document.getElementById('malus-calculated-pts');
             if (el && item) el.textContent = `${item.pts} pt`;
         }
@@ -1777,7 +1867,7 @@
         async function submitBonus() {
             const pid = document.getElementById('bonus-player-select').value;
             const player = roomState.players[pid];
-            const item = BONUS_ITEMS.find(b => b.id === selectedBonusId);
+            const item = getActiveBonusItems().find(b => b.id === selectedBonusId);
             if (!player || !item) return;
 
             let mult = 1;
@@ -1794,7 +1884,7 @@
                 playerId: player.id,
                 playerName: player.name,
                 points: finalPts,
-                description: `${player.name}: ${item.label[currentLang]}${mult > 1 ? ` (x${mult})` : ''}`,
+                description: `${player.name}: ${item.label[currentLang] || item.label.it}${mult > 1 ? ` (x${mult})` : ''}`,
                 timestamp: Date.now()
             });
 
@@ -1806,7 +1896,7 @@
         async function submitMalus() {
             const pid = document.getElementById('malus-player-select').value;
             const player = roomState.players[pid];
-            const item = MALUS_ITEMS.find(m => m.id === selectedMalusId);
+            const item = getActiveMalusItems().find(m => m.id === selectedMalusId);
             if (!player || !item) return;
 
             if (!roomState.logs) roomState.logs = [];
@@ -1818,7 +1908,7 @@
                 playerId: player.id,
                 playerName: player.name,
                 points: item.pts,
-                description: `${player.name}: ${item.label[currentLang]}`,
+                description: `${player.name}: ${item.label[currentLang] || item.label.it}`,
                 timestamp: Date.now()
             });
 
@@ -2008,6 +2098,161 @@
                     </div>
                 `;
             }
+            renderAdminRulesManager();
+        }
+
+        let customRuleFormType = 'bonus';
+
+        function setCustomRuleType(type) {
+            customRuleFormType = type;
+            const btnB = document.getElementById('custom-rule-type-bonus');
+            const btnM = document.getElementById('custom-rule-type-malus');
+            const houseWrap = document.getElementById('custom-rule-house2x-wrap');
+            if (!btnB || !btnM) return;
+
+            if (type === 'bonus') {
+                btnB.className = "min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-500/25 border-emerald-400 text-emerald-200";
+                btnM.className = "min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-slate-900 border-slate-700 text-slate-300";
+                if (houseWrap) houseWrap.classList.remove('hidden');
+            } else {
+                btnM.className = "min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-rose-500/25 border-rose-400 text-rose-200";
+                btnB.className = "min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-slate-900 border-slate-700 text-slate-300";
+                if (houseWrap) houseWrap.classList.add('hidden');
+            }
+        }
+
+        function renderAdminRulesManager() {
+            const panel = document.getElementById('admin-custom-rules-panel');
+            if (!panel || !roomState || !session) return;
+
+            const isAdmin = roomState.adminId === session.playerId;
+            panel.classList.toggle('hidden', !isAdmin);
+            if (!isAdmin) return;
+
+            const isEn = currentLang === 'en';
+            const titleEl = document.getElementById('admin-rules-panel-title');
+            const nameInput = document.getElementById('custom-rule-name');
+            const ptsLabel = document.getElementById('custom-rule-pts-label');
+            const addBtnText = document.getElementById('custom-rule-add-btn-text');
+            const bonusHeader = document.getElementById('admin-active-bonus-header');
+            const malusHeader = document.getElementById('admin-active-malus-header');
+
+            if (titleEl) titleEl.textContent = isEn ? 'Manage Bonuses & Penalties (Admin)' : 'Gestione Bonus e Malus (Admin)';
+            if (nameInput) nameInput.placeholder = isEn ? 'Bonus or Penalty name...' : 'Nome del Bonus o Malus...';
+            if (ptsLabel) ptsLabel.textContent = isEn ? 'Points (e.g. 10)' : 'Punti (es. 10)';
+            if (addBtnText) addBtnText.textContent = isEn ? 'Add to List' : 'Aggiungi alla Lista';
+            if (bonusHeader) bonusHeader.textContent = isEn ? 'Active Bonuses (tap trash to remove)' : 'Bonus Attivi (tocca il cestino per rimuovere)';
+            if (malusHeader) malusHeader.textContent = isEn ? 'Active Penalties (tap trash to remove)' : 'Malus Attivi (tocca il cestino per rimuovere)';
+
+            const bonusListEl = document.getElementById('admin-rules-bonus-list');
+            const malusListEl = document.getElementById('admin-rules-malus-list');
+
+            if (bonusListEl) {
+                const bonuses = getActiveBonusItems();
+                bonusListEl.innerHTML = bonuses.map(b => {
+                    const hObj = b.house2x ? HOUSES[b.house2x] : null;
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+                            <span class="text-slate-200 truncate">${b.label[currentLang] || b.label.it}</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${hObj ? `<span class="text-[10px] font-bold ${hObj.textClass}">${hObj.emoji} x2</span>` : ''}
+                                <span class="font-hogwarts font-bold text-emerald-300">+${b.pts}</span>
+                                <button type="button" onclick="removeRuleItem('bonus', '${b.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 flex items-center justify-center" title="Rimuovi">
+                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (malusListEl) {
+                const maluses = getActiveMalusItems();
+                malusListEl.innerHTML = maluses.map(m => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">
+                        <span class="text-slate-200 truncate">${m.label[currentLang] || m.label.it}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-hogwarts font-bold text-rose-400">${m.pts}</span>
+                            <button type="button" onclick="removeRuleItem('malus', '${m.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 flex items-center justify-center" title="Rimuovi">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function addCustomRuleItem() {
+            if (!session || !session.isAdmin || !roomState) return;
+            const nameInput = document.getElementById('custom-rule-name');
+            const ptsInput = document.getElementById('custom-rule-pts');
+            const house2xSelect = document.getElementById('custom-rule-house2x');
+
+            const name = nameInput.value.trim();
+            const rawPts = Math.abs(parseInt(ptsInput.value, 10));
+
+            if (!name || isNaN(rawPts) || rawPts <= 0) {
+                showToast(currentLang === 'en' ? 'Enter a valid name and points!' : 'Inserisci un nome e un punteggio validi!');
+                return;
+            }
+
+            if (customRuleFormType === 'bonus') {
+                if (!roomState.customBonuses) roomState.customBonuses = [];
+                const house2x = house2xSelect ? (house2xSelect.value || null) : null;
+                roomState.customBonuses.push({
+                    id: 'cb_' + Date.now(),
+                    pts: rawPts,
+                    house2x,
+                    label: { it: name, en: name }
+                });
+            } else {
+                if (!roomState.customMaluses) roomState.customMaluses = [];
+                roomState.customMaluses.push({
+                    id: 'cm_' + Date.now(),
+                    pts: -rawPts,
+                    label: { it: name, en: name }
+                });
+            }
+
+            nameInput.value = '';
+            ptsInput.value = '';
+            if (house2xSelect) house2xSelect.value = '';
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? 'Added to the list!' : 'Aggiunto alla lista!');
+        }
+
+        async function removeRuleItem(type, id) {
+            if (!session || !session.isAdmin || !roomState) return;
+
+            if (type === 'bonus') {
+                if (getActiveBonusItems().length <= 1) {
+                    showToast(currentLang === 'en' ? 'Keep at least one bonus!' : 'Mantieni almeno un bonus attivo!');
+                    return;
+                }
+                if (id.startsWith('cb_')) {
+                    roomState.customBonuses = (roomState.customBonuses || []).filter(b => b.id !== id);
+                } else {
+                    if (!roomState.hiddenBonusIds) roomState.hiddenBonusIds = [];
+                    if (!roomState.hiddenBonusIds.includes(id)) roomState.hiddenBonusIds.push(id);
+                }
+            } else {
+                if (getActiveMalusItems().length <= 1) {
+                    showToast(currentLang === 'en' ? 'Keep at least one penalty!' : 'Mantieni almeno un malus attivo!');
+                    return;
+                }
+                if (id.startsWith('cm_')) {
+                    roomState.customMaluses = (roomState.customMaluses || []).filter(m => m.id !== id);
+                } else {
+                    if (!roomState.hiddenMalusIds) roomState.hiddenMalusIds = [];
+                    if (!roomState.hiddenMalusIds.includes(id)) roomState.hiddenMalusIds.push(id);
+                }
+            }
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? 'Item removed!' : 'Voce rimossa!');
         }
 
         /* =========================================================
