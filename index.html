@@ -100,64 +100,54 @@
             animation: shimmerGold 5s linear infinite;
         }
 
-        /* Clessidre Incantate delle Quattro Casate */
-        .hourglass-frame {
+        /* Clessidre Incantate delle Quattro Casate (Stile Serie HBO) */
+        .hbo-hourglass-wrapper {
             position: relative;
-            width: 54px;
-            height: 102px;
+            width: 68px;
+            height: 148px;
             margin: 0 auto;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
         }
 
-        .hourglass-cap {
-            width: 62px;
-            height: 9px;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #78350f, #fbbf24, #b45309, #fef3c7, #78350f);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 8px rgba(251, 191, 36, 0.35);
-            z-index: 3;
-        }
-
-        .hourglass-pillar-left,
-        .hourglass-pillar-right {
+        .hbo-stone-pillar {
             position: absolute;
-            top: 7px;
-            bottom: 7px;
-            width: 2px;
-            background: linear-gradient(180deg, #fbbf24, #92400e, #fbbf24);
-            opacity: 0.75;
-            z-index: 2;
+            top: 4px;
+            bottom: 4px;
+            width: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #3e3328 0%, #8c7862 45%, #5c4d3e 75%, #2a221a 100%);
+            box-shadow: inset 0 2px 3px rgba(255, 240, 210, 0.25), 0 4px 10px rgba(0, 0, 0, 0.65);
+            z-index: 1;
         }
-        .hourglass-pillar-left { left: 4px; }
-        .hourglass-pillar-right { right: 4px; }
+        .hbo-stone-pillar.left { left: 2px; }
+        .hbo-stone-pillar.right { right: 2px; }
 
-        .hourglass-glass {
+        .hbo-hourglass-svg {
             position: relative;
-            width: 44px;
-            height: 84px;
-            background: rgba(255, 255, 255, 0.06);
-            border-left: 1.5px solid rgba(253, 230, 138, 0.45);
-            border-right: 1.5px solid rgba(253, 230, 138, 0.45);
-            clip-path: polygon(0% 0%, 100% 0%, 61% 50%, 100% 100%, 0% 100%, 39% 50%);
-            overflow: hidden;
-            box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.16);
+            width: 58px;
+            height: 144px;
+            z-index: 2;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.7));
+        }
+
+        .hbo-gem-sparkle {
+            animation: hboGemTwinkle 2.4s ease-in-out infinite alternate;
+        }
+        @keyframes hboGemTwinkle {
+            0% { opacity: 0.78; filter: brightness(0.95); }
+            100% { opacity: 1; filter: brightness(1.38); }
         }
 
         @media (min-width: 390px) {
-            .hourglass-frame {
-                width: 60px;
-                height: 114px;
+            .hbo-hourglass-wrapper {
+                width: 74px;
+                height: 158px;
             }
-            .hourglass-cap {
-                width: 68px;
-                height: 10px;
-            }
-            .hourglass-glass {
-                width: 50px;
-                height: 94px;
+            .hbo-hourglass-svg {
+                width: 62px;
+                height: 154px;
             }
         }
 
@@ -196,12 +186,72 @@
 
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Candele Fluttuanti della Sala Grande */
+        .floating-candles-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .floating-candle {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0.78;
+            animation: candleFloat 5.5s ease-in-out infinite;
+        }
+
+        .candle-flame-wrap {
+            position: relative;
+            width: 10px;
+            height: 16px;
+            margin-bottom: -2px;
+        }
+
+        .candle-flame {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 7px;
+            height: 13px;
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            background: radial-gradient(ellipse at bottom, #fffbeb 0%, #fde047 45%, #f59e0b 85%, transparent 100%);
+            box-shadow: 0 0 10px #fbbf24, 0 0 22px rgba(245, 158, 11, 0.75);
+            transform: translateX(-50%);
+            transform-origin: bottom center;
+            animation: flameFlicker 1.4s ease-in-out infinite alternate;
+        }
+
+        .candle-body {
+            width: 7px;
+            border-radius: 2px 2px 3px 3px;
+            background: linear-gradient(90deg, #d6cfc2 0%, #fef9ef 45%, #e7dec8 75%, #b8ae9c 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(253, 224, 71, 0.45);
+        }
+
+        @keyframes candleFloat {
+            0%, 100% { transform: translateY(0px) rotate(var(--tilt, 0deg)); }
+            50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+        }
+
+        @keyframes flameFlicker {
+            0% { transform: translateX(-50%) scale(1, 0.94) rotate(-2deg); opacity: 0.92; }
+            50% { transform: translateX(-50%) scale(1.06, 1.05) rotate(2deg); opacity: 1; }
+            100% { transform: translateX(-50%) scale(0.95, 1.02) rotate(-1deg); opacity: 0.88; }
+        }
     </style>
 </head>
 <body class="selection:bg-amber-500 selection:text-slate-950">
 
     <!-- Canvas Sfondo Polvere di Stelle & Neve Incantata -->
     <canvas id="stardust-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Candele Fluttuanti della Sala Grande (ai bordi dello schermo) -->
+    <div id="floating-candles-layer" class="floating-candles-layer" aria-hidden="true"></div>
 
     <!-- =========================================================
          SCHERMATA 1: PORTALE D'INGRESSO A HOGWARTS
@@ -1438,26 +1488,120 @@
                 ? `${topHouse.emoji} ${topHouse.name[currentLang]}`
                 : (currentLang === 'en' ? 'Tie' : 'Parità');
 
+            // Ordine delle gemme: colori ricchi stile serie HBO
+            const gemPalette = {
+                gryffindor: ['#fda4af', '#e11d48', '#be123c', '#881337'],
+                slytherin: ['#bef264', '#22c55e', '#15803d', '#14532d'],
+                hufflepuff: ['#fef08a', '#f59e0b', '#d97706', '#92400e'],
+                ravenclaw: ['#bfdbfe', '#3b82f6', '#1d4ed8', '#1e3a8a']
+            };
+
             const grid = document.getElementById('hourglasses-grid');
             grid.innerHTML = Object.values(HOUSES).map(h => {
                 const pts = houseTotals[h.id] || 0;
-                const fillPct = Math.max(6, Math.min(100, Math.round((Math.max(0, pts) / maxScore) * 100)));
-                return `
-                    <div class="rounded-2xl p-2.5 bg-slate-950/80 border ${h.borderClass} flex flex-col items-center text-center relative overflow-hidden">
-                        <div class="text-base mb-1">${h.emoji}</div>
-                        <div class="font-hogwarts text-[11px] font-bold ${h.textClass} truncate w-full mb-1.5">${h.name[currentLang]}</div>
+                const fillRatio = Math.max(0.08, Math.min(1, Math.max(0, pts) / maxScore));
+                const bottomH = Math.round(fillRatio * 48); // altezza gemme in basso (max 48px)
+                const bottomY = 128 - bottomH;
+                const topH = Math.round((1 - fillRatio * 0.72) * 26); // residuo in alto
+                const topY = 60 - topH;
+                const colors = gemPalette[h.id] || gemPalette.gryffindor;
 
-                        <div class="hourglass-frame my-1">
-                            <div class="hourglass-cap"></div>
-                            <div class="hourglass-pillar-left"></div>
-                            <div class="hourglass-pillar-right"></div>
-                            <div class="hourglass-glass">
-                                <div class="hourglass-gems" style="height: ${fillPct}%; background-color: ${h.color};"></div>
-                            </div>
-                            <div class="hourglass-cap"></div>
+                // Generazione sfaccettature gemme luminose (alto e basso)
+                const buildGems = (startY, height, isBottom) => {
+                    if (height <= 2) return '';
+                    let gems = '';
+                    const count = isBottom ? Math.max(6, Math.round(height * 0.65)) : Math.max(4, Math.round(height * 0.45));
+                    for (let i = 0; i < count; i++) {
+                        const row = (i * 17) % 100;
+                        const gy = startY + (row / 100) * Math.max(2, height - 3);
+                        const spread = isBottom ? 10 + Math.min(12, (gy - 82) * 0.35) : 12 - Math.max(0, (gy - 34) * 0.28);
+                        const gx = 32 + (((i * 29) % 100) / 100 - 0.5) * 2 * Math.max(4, spread);
+                        const r = 1.6 + (i % 3) * 0.75;
+                        const c = colors[i % colors.length];
+                        const delay = ((i % 5) * 0.35).toFixed(2);
+                        gems += `<polygon points="${gx.toFixed(1)},${(gy - r).toFixed(1)} ${(gx + r).toFixed(1)},${gy.toFixed(1)} ${gx.toFixed(1)},${(gy + r).toFixed(1)} ${(gx - r).toFixed(1)},${gy.toFixed(1)}" fill="${c}" class="hbo-gem-sparkle" style="animation-delay:${delay}s" />`;
+                    }
+                    return gems;
+                };
+
+                return `
+                    <div class="rounded-2xl p-2 bg-gradient-to-b from-stone-900/90 via-slate-950/90 to-stone-950/95 border ${h.borderClass} flex flex-col items-center text-center relative overflow-hidden">
+                        <div class="text-base mb-0.5">${h.emoji}</div>
+                        <div class="font-hogwarts text-[11px] font-bold ${h.textClass} truncate w-full mb-1">${h.name[currentLang]}</div>
+
+                        <div class="hbo-hourglass-wrapper">
+                            <div class="hbo-stone-pillar left"></div>
+                            <div class="hbo-stone-pillar right"></div>
+                            <svg class="hbo-hourglass-svg" viewBox="0 0 64 148" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <!-- Forma a goccia superiore e inferiore stile HBO -->
+                                    <clipPath id="clip-top-${h.id}">
+                                        <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z" />
+                                    </clipPath>
+                                    <clipPath id="clip-bot-${h.id}">
+                                        <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z" />
+                                    </clipPath>
+                                    <radialGradient id="glow-top-${h.id}" cx="50%" cy="18%" r="55%">
+                                        <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.92" />
+                                        <stop offset="50%" stop-color="${h.color}" stop-opacity="0.22" />
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+                                    </radialGradient>
+                                    <radialGradient id="glow-bot-${h.id}" cx="50%" cy="88%" r="55%">
+                                        <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.88" />
+                                        <stop offset="45%" stop-color="${h.color}" stop-opacity="0.35" />
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+                                    </radialGradient>
+                                    <linearGradient id="bronze-band-${h.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#3b2f21" />
+                                        <stop offset="35%" stop-color="#b08d57" />
+                                        <stop offset="55%" stop-color="#e5c890" />
+                                        <stop offset="80%" stop-color="#7c5e35" />
+                                        <stop offset="100%" stop-color="#2b2116" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Vetro interno + bagliore caldo dall'alto -->
+                                <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z"
+                                    fill="rgba(255,255,255,0.08)" stroke="rgba(253,230,138,0.42)" stroke-width="1.2" />
+                                <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z"
+                                    fill="url(#glow-top-${h.id})" />
+
+                                <!-- Gemme ampolla superiore -->
+                                <g clip-path="url(#clip-top-${h.id})">
+                                    <rect x="8" y="${topY}" width="48" height="${topH + 10}" fill="${colors[2]}" fill-opacity="0.55" />
+                                    ${buildGems(topY, topH, false)}
+                                </g>
+
+                                <!-- Vetro interno + bagliore caldo dal basso -->
+                                <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z"
+                                    fill="rgba(255,255,255,0.08)" stroke="rgba(253,230,138,0.42)" stroke-width="1.2" />
+                                <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z"
+                                    fill="url(#glow-bot-${h.id})" />
+
+                                <!-- Gemme ampolla inferiore (livello punti) -->
+                                <g clip-path="url(#clip-bot-${h.id})">
+                                    <rect x="8" y="${bottomY}" width="48" height="${bottomH + 12}" fill="${colors[1]}" fill-opacity="0.72" />
+                                    ${buildGems(bottomY, bottomH, true)}
+                                </g>
+
+                                <!-- Attacchi laterali in bronzo antico -->
+                                <rect x="4" y="70" width="56" height="8" rx="3" fill="url(#bronze-band-${h.id})" opacity="0.92" />
+                                <!-- Fascia centrale in bronzo antico -->
+                                <rect x="23" y="66" width="18" height="16" rx="4" fill="url(#bronze-band-${h.id})" stroke="#3b2f21" stroke-width="0.8" />
+                                <line x1="23" y1="70" x2="41" y2="70" stroke="#fef3c7" stroke-opacity="0.4" stroke-width="0.8" />
+                                <line x1="23" y1="78" x2="41" y2="78" stroke="#1f1710" stroke-opacity="0.6" stroke-width="0.8" />
+
+                                <!-- Supporti superiore e inferiore in bronzo -->
+                                <ellipse cx="32" cy="11" rx="8" ry="2.5" fill="url(#bronze-band-${h.id})" />
+                                <ellipse cx="32" cy="135" rx="9" ry="3" fill="url(#bronze-band-${h.id})" />
+
+                                <!-- Riflessi verticali del vetro -->
+                                <path d="M 19,20 C 16,28 17,40 22,52" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round" />
+                                <path d="M 21,96 C 17,108 16,118 20,126" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round" />
+                            </svg>
                         </div>
 
-                        <div class="mt-2 font-hogwarts text-sm font-black text-white">${pts} <span class="text-[10px] font-sans font-normal text-amber-300">pt</span></div>
+                        <div class="mt-1 font-hogwarts text-sm font-black text-white">${pts} <span class="text-[10px] font-sans font-normal text-amber-300">pt</span></div>
                     </div>
                 `;
             }).join('');
@@ -2510,6 +2654,40 @@
             }
         }
 
+        function initFloatingCandles() {
+            const layer = document.getElementById('floating-candles-layer');
+            if (!layer) return;
+
+            const candles = [
+                // Lato sinistro (disposizione asimmetrica e naturale)
+                { side: 'left', offset: '1.2%', top: '6%', height: 32, delay: '0.2s', dur: '5.1s', tilt: '-3deg', scale: 0.95 },
+                { side: 'left', offset: '8.4%', top: '14%', height: 22, delay: '1.9s', dur: '6.8s', tilt: '4deg', scale: 0.8 },
+                { side: 'left', offset: '3.1%', top: '24%', height: 38, delay: '0.7s', dur: '5.6s', tilt: '-1.5deg', scale: 1.05 },
+                { side: 'left', offset: '11.5%', top: '38%', height: 20, delay: '2.4s', dur: '7.1s', tilt: '2.5deg', scale: 0.78 },
+                { side: 'left', offset: '1.8%', top: '52%', height: 30, delay: '1.3s', dur: '5.9s', tilt: '-2.8deg', scale: 0.92 },
+                { side: 'left', offset: '6.9%', top: '67%', height: 25, delay: '0.4s', dur: '6.3s', tilt: '3.2deg', scale: 0.86 },
+                { side: 'left', offset: '2.6%', top: '81%', height: 34, delay: '2.1s', dur: '5.4s', tilt: '-1deg', scale: 0.98 },
+                { side: 'left', offset: '9.2%', top: '91%', height: 19, delay: '1.0s', dur: '6.9s', tilt: '2deg', scale: 0.76 },
+                // Lato destro (disposizione asimmetrica e naturale)
+                { side: 'right', offset: '9.8%', top: '9%', height: 24, delay: '1.5s', dur: '6.5s', tilt: '-2.2deg', scale: 0.82 },
+                { side: 'right', offset: '1.6%', top: '18%', height: 36, delay: '0.3s', dur: '5.3s', tilt: '2.8deg', scale: 1.02 },
+                { side: 'right', offset: '6.2%', top: '33%', height: 27, delay: '2.2s', dur: '6.0s', tilt: '-3.5deg', scale: 0.88 },
+                { side: 'right', offset: '12.1%', top: '46%', height: 21, delay: '0.9s', dur: '7.2s', tilt: '1.8deg', scale: 0.75 },
+                { side: 'right', offset: '2.3%', top: '59%', height: 33, delay: '1.8s', dur: '5.5s', tilt: '-1.8deg', scale: 0.96 },
+                { side: 'right', offset: '8.1%', top: '74%', height: 26, delay: '0.5s', dur: '6.4s', tilt: '3.5deg', scale: 0.84 },
+                { side: 'right', offset: '1.9%', top: '87%', height: 30, delay: '2.6s', dur: '5.8s', tilt: '-2.5deg', scale: 0.94 }
+            ];
+
+            layer.innerHTML = candles.map(c => `
+                <div class="floating-candle" style="${c.side}:${c.offset}; top:${c.top}; animation-delay:${c.delay}; animation-duration:${c.dur}; --tilt:${c.tilt}; transform:scale(${c.scale});">
+                    <div class="candle-flame-wrap">
+                        <div class="candle-flame" style="animation-delay:${c.delay};"></div>
+                    </div>
+                    <div class="candle-body" style="height:${c.height}px;"></div>
+                </div>
+            `).join('');
+        }
+
         // Scintille dorate al tocco sullo schermo
         document.addEventListener('pointerdown', (e) => {
             for (let i = 0; i < 5; i++) {
@@ -2529,6 +2707,7 @@
         ========================================================= */
         window.addEventListener('DOMContentLoaded', () => {
             initStardustCanvas();
+            initFloatingCandles();
             applyTranslations();
 
             if (!localStorage.getItem('hogwarts_tutorial_seen')) {
