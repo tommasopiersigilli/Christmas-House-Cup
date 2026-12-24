@@ -254,215 +254,277 @@
     <div id="floating-candles-layer" class="floating-candles-layer" aria-hidden="true"></div>
 
     <!-- =========================================================
-         SCHERMATA 1: INGRESSO / CREA O ENTRA IN STANZA
+         SCHERMATA 1: PORTALE D'INGRESSO A HOGWARTS
     ========================================================== -->
-    <div id="screen-auth" class="relative z-10 min-h-dvh flex items-center justify-center p-4 safe-app-container">
-        <div class="parchment-box rounded-3xl max-w-md w-full p-5 sm:p-6 border border-amber-400/40 gold-glow space-y-5">
-            <!-- Header & Lingua / Tutorial -->
-            <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 flex items-center justify-center text-slate-950 text-2xl shadow-lg animate-float shrink-0">
-                        <i class="fa-solid fa-hat-wizard"></i>
-                    </div>
-                    <div>
-                        <h1 class="font-hogwarts text-xl font-black gold-shimmer-text leading-tight" data-i18n="appTitle">Coppa delle Case</h1>
-                        <p class="text-[11px] uppercase tracking-[0.2em] text-amber-200/80 font-semibold" data-i18n="appSubtitle">Natale a Hogwarts</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openTutorial(0)" class="w-9 h-9 rounded-xl bg-slate-950/90 border border-slate-700 text-amber-300 hover:border-amber-400 flex items-center justify-center transition" title="Tutorial">
-                        <i class="fa-solid fa-circle-question text-sm"></i>
-                    </button>
-                    <div class="flex items-center bg-slate-950/90 border border-slate-800 rounded-xl p-0.5">
-                        <button type="button" id="lang-btn-it" onclick="setLanguage('it')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950">IT</button>
-                        <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300">EN</button>
+    <div id="screen-auth" class="relative z-10 min-h-dvh flex flex-col justify-center px-4 py-6 max-w-md mx-auto">
+        <!-- Badge Connessione & Guida -->
+        <div class="flex items-center justify-between mb-4">
+            <div id="db-status-badge" class="inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-semibold bg-emerald-950/85 border border-emerald-500/40 text-emerald-300 shadow">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span id="db-status-text">Firebase Live Connesso</span>
+            </div>
+            <button type="button" onclick="openTutorial()" class="w-10 h-10 rounded-full parchment-box border border-amber-400/50 text-amber-300 flex items-center justify-center hover:bg-amber-500/20 active:scale-95 transition" title="Guida Magica">
+                <i class="fa-solid fa-hat-wizard text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Stemma & Titolo Hogwarts -->
+        <div class="text-center mb-5 animate-float">
+            <div class="relative w-20 h-20 mx-auto mb-3">
+                <div class="absolute inset-0 rounded-full bg-amber-400/25 blur-md"></div>
+                <div class="relative w-full h-full rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-900 p-0.5 shadow-2xl gold-glow">
+                    <div class="w-full h-full rounded-full bg-slate-950 flex flex-col items-center justify-center border border-amber-300/40">
+                        <i class="fa-solid fa-hat-wizard text-2xl text-amber-300"></i>
+                        <span class="font-hogwarts text-[9px] tracking-widest text-amber-200/80 mt-0.5">HOGWARTS</span>
                     </div>
                 </div>
             </div>
+            <h1 class="font-hogwarts text-2xl sm:text-3xl font-black gold-shimmer-text drop-shadow">
+                <span data-i18n="appTitle">Coppa delle Case</span>
+            </h1>
+            <p class="font-hogwarts text-xs uppercase tracking-[0.22em] text-amber-300/90 mt-1 font-bold">
+                ✦ <span data-i18n="appSubtitle">Natale a Hogwarts</span> ✦
+            </p>
+        </div>
 
-            <!-- Stato Connessione Firebase -->
-            <div class="text-center">
-                <div id="db-status-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-950/85 border border-amber-500/40 text-amber-300 shadow">
-                    <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
-                    <span id="db-status-text">Connessione al Cloud...</span>
-                </div>
-            </div>
-
+        <!-- Pergamena di Accesso -->
+        <div class="parchment-box rounded-3xl p-4 sm:p-5 border border-amber-400/40 gold-glow">
             <!-- Switch Crea / Entra -->
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-1 rounded-2xl border border-slate-800">
-                <button type="button" id="auth-tab-create" onclick="switchAuthMode('create')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow" data-i18n="createCompBtn">Crea Torneo</button>
-                <button type="button" id="auth-tab-join" onclick="switchAuthMode('join')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300" data-i18n="joinRoomBtn">Entra in Stanza</button>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/90 rounded-2xl border border-amber-500/30 mb-4">
+                <button type="button" id="auth-tab-create" onclick="switchAuthMode('create')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow">
+                    <i class="fa-solid fa-wand-sparkles mr-1"></i> <span data-i18n="createCompBtn">Crea Torneo</span>
+                </button>
+                <button type="button" id="auth-tab-join" onclick="switchAuthMode('join')" class="min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300">
+                    <i class="fa-solid fa-door-open mr-1"></i> <span data-i18n="joinRoomBtn">Entra in Stanza</span>
+                </button>
             </div>
 
-            <!-- Form -->
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <!-- Nome Competizione -->
                 <div id="field-comp-name">
-                    <label class="block text-xs font-bold text-amber-200/90 mb-1.5" data-i18n="compNameLabel">Nome del Torneo</label>
-                    <input type="text" id="input-comp-name" placeholder="Es. Natale a Hogwarts 2026" value="Natale a Hogwarts"
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="compNameLabel">Nome del Torneo</span>
+                    </label>
+                    <input type="text" id="input-comp-name" placeholder="Es. Natale a Hogwarts 2026" class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
                 </div>
 
+                <!-- Codice Stanza -->
                 <div id="field-room-code" class="hidden">
-                    <label class="block text-xs font-bold text-amber-200/90 mb-1.5" data-i18n="roomCodeLabel">Codice Stanza (5 lettere)</label>
-                    <input type="text" id="input-room-code" placeholder="Es. A7K9P" maxlength="6"
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-amber-300 font-hogwarts font-bold tracking-widest uppercase placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="roomCodeLabel">Codice Stanza (5 lettere)</span>
+                    </label>
+                    <input type="text" id="input-room-code" maxlength="6" autocapitalize="characters" autocorrect="off" placeholder="ES. HOG26" class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-amber-200 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:border-amber-400">
                 </div>
 
+                <!-- Nome Giocatore -->
                 <div>
-                    <label class="block text-xs font-bold text-amber-200/90 mb-1.5" data-i18n="playerNameLabel">Il Tuo Nome Mago / Strega</label>
-                    <input type="text" id="input-player-name" required placeholder="Es. Harry, Hermione..."
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                        <span data-i18n="playerNameLabel">Il Tuo Nome Mago / Strega</span>
+                    </label>
+                    <input type="text" id="input-player-name" required autocapitalize="words" placeholder="Es. Harry, Hermione, Marco..." class="w-full px-3.5 py-3 rounded-xl bg-slate-950/90 border border-amber-500/35 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
                 </div>
 
+                <!-- Cappello Parlante: Scelta Casata -->
                 <div>
-                    <label class="block text-xs font-bold text-amber-200/90 mb-2" data-i18n="chooseHouseLabel">Cappello Parlante • Scegli la Casata</label>
-                    <div id="house-selector-grid" class="grid grid-cols-2 gap-2"></div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-300/90 mb-2">
+                        <span data-i18n="chooseHouseLabel">Cappello Parlante • Scegli la Casata</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2" id="house-selector-grid"></div>
                 </div>
 
-                <button type="submit" id="auth-submit-btn" class="w-full min-h-[50px] py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-sm shadow-lg hover:brightness-110 active:scale-[0.98] transition">
-                    <span id="auth-submit-label">Inizia la Coppa delle Case</span>
+                <button type="submit" id="auth-submit-btn" class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-black text-sm shadow-xl hover:brightness-110 active:scale-[0.98] transition mt-2">
+                    <i class="fa-solid fa-hat-wizard mr-1.5"></i> <span id="auth-submit-label">Inizia la Coppa delle Case</span>
                 </button>
             </form>
         </div>
     </div>
 
     <!-- =========================================================
-         SCHERMATA 2: APPLICAZIONE PRINCIPALE
+         SCHERMATA 2: SALA GRANDE DI HOGWARTS (APP PRINCIPALE)
     ========================================================== -->
-    <div id="screen-app" class="hidden relative z-10 max-w-lg mx-auto px-3 sm:px-4 safe-app-container space-y-4">
-        <!-- Header Principale -->
-        <header class="parchment-box rounded-2xl p-3 border border-amber-400/35 flex items-center justify-between gap-2">
+    <div id="screen-app" class="relative z-10 hidden max-w-lg mx-auto px-3 safe-app-container">
+
+        <!-- Header Sala Grande -->
+        <header class="parchment-box rounded-2xl p-3 border border-amber-400/35 mb-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <h2 id="header-comp-name" class="font-hogwarts text-sm sm:text-base font-black gold-shimmer-text truncate">Natale a Hogwarts</h2>
-                <button type="button" onclick="copyRoomCode()" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300/90 hover:text-amber-200">
-                    <i class="fa-solid fa-key text-[10px]"></i>
-                    <span>Codice:</span>
-                    <span id="header-room-code" class="font-hogwarts tracking-widest text-white bg-slate-900 px-1.5 py-0.5 rounded border border-amber-500/30">-----</span>
-                    <i class="fa-regular fa-copy text-[10px]"></i>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-sparkles text-amber-400 text-xs shrink-0"></i>
+                    <h1 id="header-comp-name" class="font-hogwarts text-sm sm:text-base font-extrabold text-amber-200 truncate">Natale a Hogwarts</h1>
+                    <span id="admin-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-500/25 border border-amber-400/50 text-amber-300 shrink-0">Admin</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                    <button type="button" onclick="copyRoomCode()" class="min-h-[30px] inline-flex items-center gap-1.5 text-xs font-mono font-bold text-slate-200 bg-slate-950/85 px-2.5 py-1 rounded-lg border border-amber-500/30 hover:border-amber-400 active:scale-95">
+                        <span>CODICE: <strong id="header-room-code" class="text-amber-300">-----</strong></span>
+                        <i class="fa-regular fa-copy text-[11px] text-amber-400"></i>
+                    </button>
+                    <span id="live-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" title="Sincronizzato Live"></span>
+                </div>
             </div>
+
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="openTutorial(0)" class="w-9 h-9 rounded-xl bg-slate-950/90 border border-slate-700 text-amber-300 flex items-center justify-center" title="Tutorial">
-                    <i class="fa-solid fa-circle-question text-sm"></i>
+                <button type="button" onclick="openTutorial()" class="w-10 h-10 rounded-xl bg-slate-950/85 border border-amber-500/35 text-amber-300 flex items-center justify-center text-xs hover:bg-amber-500/20 active:scale-95" title="Guida">
+                    <i class="fa-solid fa-question"></i>
                 </button>
-                <button type="button" onclick="leaveRoom()" class="w-9 h-9 rounded-xl bg-slate-950/90 border border-slate-700 text-slate-300 hover:text-rose-400 flex items-center justify-center" title="Esci dalla stanza">
-                    <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                <button type="button" onclick="leaveRoom()" class="w-10 h-10 rounded-xl bg-slate-950/85 border border-rose-500/35 text-rose-300 flex items-center justify-center text-xs hover:bg-rose-500/20 active:scale-95" title="Cambia Stanza">
+                    <i class="fa-solid fa-right-from-bracket"></i>
                 </button>
             </div>
         </header>
 
         <!-- Barra Giorni & Prefetto del Giorno -->
-        <section class="parchment-box rounded-2xl p-3 border border-amber-400/25 space-y-2.5">
-            <div class="flex items-center gap-2">
-                <div id="days-pills-container" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-                <button type="button" onclick="addNewDay()" class="min-h-[36px] shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition">
+        <section class="parchment-box rounded-2xl p-3 border border-amber-400/30 mb-3">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="days-pills-container"></div>
+                <button type="button" id="btn-add-day" onclick="addNewDay()" class="min-h-[36px] shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 text-xs font-bold hover:bg-amber-500/30 active:scale-95 transition">
                     <i class="fa-solid fa-plus mr-1"></i><span data-i18n="addDayBtn">Giorno</span>
                 </button>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <div class="min-w-0">
-                    <div class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
-                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
-                        <span data-i18n="prefectLabel">Prefetto del Giorno (x2)</span>
+
+            <!-- Nomina Prefetto -->
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-amber-500/20">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400/25 to-yellow-700/25 border border-amber-400/45 flex items-center justify-center text-amber-300 shrink-0">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-amber-200 truncate" data-i18n="prefectLabel">Prefetto del Giorno (x2)</div>
+                        <div class="text-[11px] text-slate-400 truncate" data-i18n="prefectSub">1 sola volta in tutto il torneo</div>
                     </div>
-                    <div class="text-[10px] text-slate-400" data-i18n="prefectSub">1 sola volta in tutto il torneo</div>
                 </div>
-                <select id="select-prefect" onchange="setDayPrefect(this.value)" class="max-w-[165px] min-h-[38px] px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"></select>
+                <select id="select-prefect" onchange="setDayPrefect(this.value)" class="max-w-[165px] min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-950/90 border border-amber-500/35 text-amber-200 font-semibold focus:outline-none"></select>
             </div>
         </section>
 
-        <!-- TAB 1: CLESSIDRE -->
-        <main id="tab-hourglasses" class="space-y-4">
-            <section class="parchment-box rounded-3xl p-3.5 border border-amber-400/35 gold-glow space-y-3">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-hogwarts text-sm font-extrabold text-amber-200" data-i18n="houseCupStandings">Clessidre delle Casate</h3>
-                    <span id="leader-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200">Parità</span>
+        <!-- =====================================================
+             TAB 1: CLESSIDRE INCANTATE + DOMANDA DEL GIORNO
+        ====================================================== -->
+        <div id="tab-hourglasses" class="space-y-3">
+            <!-- Le 4 Clessidre delle Casate -->
+            <div class="parchment-box rounded-3xl p-3.5 sm:p-4 border border-amber-400/40 gold-glow">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="font-hogwarts text-xs sm:text-sm font-extrabold text-amber-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-hourglass-half text-amber-400"></i>
+                        <span data-i18n="houseCupStandings">Clessidre delle Casate</span>
+                    </h2>
+                    <span id="leader-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 truncate max-w-[145px]">
+                        In testa: —
+                    </span>
                 </div>
-                <div id="hourglasses-grid" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
-            </section>
 
-            <!-- Tessera Personale -->
-            <section class="parchment-box rounded-2xl p-3.5 border border-amber-400/25 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div id="me-house-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg border border-amber-500/30 bg-slate-900 shrink-0">🦁</div>
-                    <div class="min-w-0">
-                        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Il Tuo Profilo</div>
-                        <div id="me-name-display" class="font-hogwarts text-sm font-bold text-white truncate">Studente</div>
-                    </div>
-                </div>
-                <div id="me-points-display" class="font-hogwarts text-lg font-black gold-shimmer-text shrink-0">0 pt</div>
-            </section>
-
-            <!-- Box Domanda del Giorno sulle Clessidre -->
-            <section id="hourglass-daily-question-box" class="hidden parchment-box rounded-2xl p-4 border border-sky-400/40 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h4 class="font-hogwarts text-xs font-extrabold text-sky-300 flex items-center gap-1.5">
-                        <i class="fa-solid fa-feather-pointed"></i> <span data-i18n="dailyQuestionTitle">Domanda del Giorno</span>
-                    </h4>
-                    <span id="hdq-day-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-500/30">Giorno 1</span>
-                </div>
-                <p id="hdq-question-text" class="text-xs sm:text-sm text-white font-medium leading-relaxed"></p>
-                <div id="hdq-answer-form-area" class="space-y-2">
-                    <input type="text" id="hdq-player-answer-input" placeholder="Scrivi la tua risposta..." class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-sky-400">
-                    <button type="button" onclick="submitPlayerDailyAnswer()" class="w-full min-h-[42px] rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-hogwarts font-extrabold text-xs transition" data-i18n="sendAnswerBtn">Invia Risposta</button>
-                    <p id="hdq-my-status" class="hidden text-[11px] font-bold text-emerald-300"></p>
-                </div>
-                <div id="hdq-closed-notice" class="hidden text-xs font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-2.5" data-i18n="questionEvaluatedNotice">
-                    Risposte valutate dall'Admin! I punti sono stati accreditati alle Clessidre.
-                </div>
-            </section>
-
-            <!-- Termina Competizione (Wrapped) -->
-            <button type="button" onclick="openSummaryModal()" class="w-full min-h-[48px] py-3 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
-                <i class="fa-solid fa-trophy mr-1.5"></i> <span data-i18n="endCompBtn">Termina Competizione</span>
-            </button>
-        </main>
-
-        <!-- TAB 2: ASSEGNA -->
-        <main id="tab-assign" class="hidden space-y-3">
-            <div id="assign-subtabs-bar" class="grid grid-cols-4 gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800">
-                <button type="button" id="subtab-btn-bonus" onclick="switchAssignSubtab('bonus')" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition bg-amber-500/25 text-amber-300 border border-amber-400/45" data-i18n="tabBonus">Bonus</button>
-                <button type="button" id="subtab-btn-malus" onclick="switchAssignSubtab('malus')" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-200" data-i18n="tabMalus">Malus</button>
-                <button type="button" id="subtab-btn-lessons" onclick="switchAssignSubtab('lessons')" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-200" data-i18n="tabLessons">Lezioni</button>
-                <button type="button" id="subtab-btn-question" onclick="switchAssignSubtab('question')" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-200" data-i18n="tabQuestion">Domanda</button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1" id="hourglasses-grid"></div>
             </div>
 
-            <!-- Panel Bonus -->
-            <section id="assign-panel-bonus" class="parchment-box rounded-2xl p-4 border border-emerald-500/30 space-y-3">
-                <h3 class="font-hogwarts text-sm font-extrabold text-emerald-300" data-i18n="assignBonusTitle">Assegna Bonus</h3>
+            <!-- Pergamena Domanda del Giorno (appena pubblicata dall'Admin) -->
+            <div id="hourglass-daily-question-box" class="hidden parchment-box rounded-2xl p-3.5 sm:p-4 border border-sky-400/45 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-hogwarts font-extrabold text-sky-300">
+                        <i class="fa-solid fa-scroll text-amber-300"></i>
+                        <span data-i18n="dailyQuestionTitle">Domanda del Giorno</span>
+                    </span>
+                    <span id="hdq-day-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/35">Giorno 1</span>
+                </div>
+                <p id="hdq-question-text" class="text-sm text-amber-100 font-medium bg-slate-950/80 p-3 rounded-xl border border-amber-500/30 mb-3 leading-relaxed"></p>
+
+                <div id="hdq-answer-form-area">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="hdq-player-answer-input" placeholder="Scrivi qui la tua risposta magica..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-sky-400/40 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="submitPlayerDailyAnswer()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 active:scale-95 shrink-0">
+                            <i class="fa-solid fa-feather-pointed mr-1"></i><span data-i18n="sendAnswerBtn">Invia Risposta</span>
+                        </button>
+                    </div>
+                    <p id="hdq-my-status" class="text-xs text-emerald-300 mt-2 hidden"></p>
+                </div>
+                <div id="hdq-closed-notice" class="hidden text-xs text-amber-300/90 italic bg-amber-950/45 px-3 py-2.5 rounded-xl border border-amber-500/30">
+                    <i class="fa-solid fa-lock mr-1"></i> <span data-i18n="questionEvaluatedNotice">Risposte valutate dall'Admin! I punti sono stati accreditati alle Clessidre.</span>
+                </div>
+            </div>
+
+            <!-- Tessera Personale & Termina Competizione -->
+            <div class="parchment-box rounded-2xl p-3 border border-amber-400/30 flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="me-house-icon" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg border border-amber-400/45 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate" id="me-name-display">—</div>
+                        <div class="text-xs text-amber-300 font-bold" id="me-points-display">0 pt</div>
+                    </div>
+                </div>
+                <button type="button" onclick="openSummaryModal()" class="min-h-[42px] px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/30 to-yellow-600/30 border border-amber-400/55 text-amber-200 text-xs font-hogwarts font-extrabold hover:bg-amber-500/40 active:scale-95 transition shrink-0">
+                    <i class="fa-solid fa-trophy text-amber-300 mr-1"></i><span data-i18n="endCompBtn">Termina Competizione</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 2: ASSEGNA PUNTI (BONUS / MALUS / LEZIONI / DOMANDA)
+        ====================================================== -->
+        <div id="tab-assign" class="hidden space-y-3">
+            <div id="assign-subtabs-bar" class="grid grid-cols-4 gap-1 p-1 parchment-box rounded-2xl border border-amber-400/30">
+                <button type="button" onclick="switchAssignSubtab('bonus')" id="subtab-btn-bonus" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
+                    <i class="fa-solid fa-star block mb-0.5 text-xs"></i><span data-i18n="tabBonus">Bonus</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('malus')" id="subtab-btn-malus" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-rose-300">
+                    <i class="fa-solid fa-skull block mb-0.5 text-xs"></i><span data-i18n="tabMalus">Malus</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('lessons')" id="subtab-btn-lessons" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-sky-300">
+                    <i class="fa-solid fa-book-sparkles block mb-0.5 text-xs"></i><span data-i18n="tabLessons">Lezioni</span>
+                </button>
+                <button type="button" onclick="switchAssignSubtab('question')" id="subtab-btn-question" class="min-h-[44px] py-2 rounded-xl text-xs font-bold transition text-slate-400 hover:text-amber-300">
+                    <i class="fa-solid fa-scroll block mb-0.5 text-xs"></i><span data-i18n="tabQuestion">Domanda</span>
+                </button>
+            </div>
+
+            <!-- BONUS -->
+            <div id="assign-panel-bonus" class="parchment-box rounded-2xl p-4 border border-emerald-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-emerald-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-sparkles"></i> <span data-i18n="assignBonusTitle">Assegna Bonus</span>
+                </h3>
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="selectStudentLabel">Studente</label>
-                    <select id="bonus-player-select" onchange="updateBonusPreview()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectStudentLabel">Studente</label>
+                    <select id="bonus-player-select" onchange="updateBonusPreview()" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-white focus:outline-none"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectDeedLabel">Impresa / Attività</label>
-                    <div id="bonus-items-grid" class="space-y-2 max-h-[42vh] overflow-y-auto pr-1"></div>
+                    <div id="bonus-items-grid" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
                 </div>
-                <div id="bonus-preview-text" class="text-xs font-bold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 rounded-xl p-2.5 text-center"></div>
-                <button type="button" onclick="assignBonus()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition" data-i18n="confirmBonusBtn">Assegna Bonus</button>
-            </section>
+                <div id="bonus-multiplier-info" class="text-xs bg-emerald-950/55 border border-emerald-500/35 rounded-xl p-3 text-emerald-200 flex items-center justify-between">
+                    <span>Totale calcolato:</span>
+                    <strong id="bonus-calculated-pts" class="text-sm text-emerald-300">+15 pt</strong>
+                </div>
+                <button type="button" onclick="submitBonus()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-600 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> <span data-i18n="confirmBonusBtn">Assegna Bonus</span>
+                </button>
+            </div>
 
-            <!-- Panel Malus -->
-            <section id="assign-panel-malus" class="hidden parchment-box rounded-2xl p-4 border border-rose-500/30 space-y-3">
-                <h3 class="font-hogwarts text-sm font-extrabold text-rose-300" data-i18n="assignMalusTitle">Assegna Malus</h3>
+            <!-- MALUS -->
+            <div id="assign-panel-malus" class="hidden parchment-box rounded-2xl p-4 border border-rose-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-rose-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt"></i> <span data-i18n="assignMalusTitle">Assegna Malus</span>
+                </h3>
                 <div>
-                    <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="selectStudentLabel">Studente</label>
-                    <select id="malus-player-select" onchange="updateMalusPreview()" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-rose-400"></select>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectStudentLabel">Studente</label>
+                    <select id="malus-player-select" onchange="updateMalusPreview()" class="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-950/90 border border-amber-500/30 text-white focus:outline-none"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="selectInfractionLabel">Infrazione</label>
-                    <div id="malus-items-grid" class="space-y-2 max-h-[42vh] overflow-y-auto pr-1"></div>
+                    <div id="malus-items-grid" class="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
                 </div>
-                <div id="malus-preview-text" class="text-xs font-bold text-rose-300 bg-rose-950/50 border border-rose-500/30 rounded-xl p-2.5 text-center"></div>
-                <button type="button" onclick="assignMalus()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-rose-500 to-red-600 text-white font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition" data-i18n="confirmMalusBtn">Registra Malus</button>
-            </section>
+                <div class="text-xs bg-rose-950/55 border border-rose-500/35 rounded-xl p-3 text-rose-200 flex items-center justify-between">
+                    <span>Penalità calcolata:</span>
+                    <strong id="malus-calculated-pts" class="text-sm text-rose-300">-10 pt</strong>
+                </div>
+                <button type="button" onclick="submitMalus()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-rose-500 to-red-700 text-white font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-gavel mr-1"></i> <span data-i18n="confirmMalusBtn">Registra Malus</span>
+                </button>
+            </div>
 
-            <!-- Panel Lezioni -->
-            <section id="assign-panel-lessons" class="hidden parchment-box rounded-2xl p-4 border border-sky-500/30 space-y-3">
-                <h3 class="font-hogwarts text-sm font-extrabold text-sky-300" data-i18n="assignLessonTitle">Risultati Lezione di Hogwarts</h3>
+            <!-- LEZIONI -->
+            <div id="assign-panel-lessons" class="hidden parchment-box rounded-2xl p-4 border border-sky-500/35 space-y-3">
+                <h3 class="font-hogwarts text-sm font-bold text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-hat-wizard"></i> <span data-i18n="assignLessonTitle">Risultati Lezione di Hogwarts</span>
+                </h3>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonSubjectLabel">Materia</label>
-                    <div id="lesson-subjects-grid" class="grid grid-cols-2 gap-2"></div>
+                    <div id="lesson-subjects-grid" class="grid grid-cols-1 gap-2"></div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonHouseLabel">Casata Partecipante</label>
@@ -470,142 +532,217 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="lessonRankLabel">Posizione di Arrivo</label>
-                    <div id="lesson-ranks-grid" class="grid grid-cols-4 gap-2"></div>
-                </div>
-                <button type="button" onclick="assignLesson()" class="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition" data-i18n="confirmLessonBtn">Registra Piazzamento Lezione</button>
-            </section>
-
-            <!-- Panel Domanda del Giorno -->
-            <section id="assign-panel-question" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/30 space-y-3">
-                <h3 class="font-hogwarts text-sm font-extrabold text-amber-300" data-i18n="dailyQuestionAdminTitle">Domanda del Giorno</h3>
-                <div id="admin-question-publisher" class="space-y-2">
-                    <label class="block text-xs font-bold text-slate-300" data-i18n="publishQuestionLabel">Testo della Domanda (Solo Admin)</label>
-                    <textarea id="admin-question-input" rows="2" placeholder="Scrivi la domanda del giorno..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
-                    <button type="button" onclick="publishDailyQuestion()" class="w-full min-h-[44px] rounded-xl bg-gradient-to-r from-amber-400 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs" data-i18n="publishQuestionBtn">Pubblica Domanda per Oggi</button>
-                </div>
-                <p id="non-admin-question-notice" class="hidden text-xs text-slate-300 italic" data-i18n="nonAdminQuestionInfo">
-                    Puoi rispondere alla Domanda del Giorno direttamente dalla scheda Clessidre. Qui vedi lo stato della valutazione dell'Admin.
-                </p>
-                <div id="question-evaluation-container" class="space-y-2.5"></div>
-            </section>
-        </main>
-
-        <!-- TAB 3: CLASSIFICA STUDENTI -->
-        <main id="tab-leaderboard" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/30 space-y-3">
-            <h3 class="font-hogwarts text-sm font-extrabold text-amber-200" data-i18n="studentsRankingTitle">Classifica Studenti di Hogwarts</h3>
-            <div id="students-leaderboard-list" class="space-y-2"></div>
-        </main>
-
-        <!-- TAB 4: REGISTRO -->
-        <main id="tab-log" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/30 space-y-3">
-            <h3 class="font-hogwarts text-sm font-extrabold text-amber-200" data-i18n="activityLogTitle">Pergamena dei Punti</h3>
-            <div id="activity-log-list" class="space-y-2 max-h-[65vh] overflow-y-auto pr-1"></div>
-        </main>
-
-        <!-- TAB 5: REGOLE -->
-        <main id="tab-rules" class="hidden space-y-3">
-            <section class="parchment-box rounded-2xl p-4 border border-amber-400/30 space-y-3">
-                <h3 class="font-hogwarts text-sm font-extrabold text-amber-200" data-i18n="rulesArticle1Title">Articolo I — Il Sistema dei Punti</h3>
-                <div id="rules-content-body" class="text-xs text-slate-200 leading-relaxed space-y-2.5"></div>
-            </section>
-
-            <!-- Pannello Gestione Bonus e Malus (Solo Admin) -->
-            <section id="admin-custom-rules-panel" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/45 space-y-3">
-                <h4 id="admin-rules-panel-title" class="font-hogwarts text-xs font-extrabold text-amber-300">Gestione Bonus e Malus (Admin)</h4>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="custom-rule-type-bonus" onclick="setCustomRuleType('bonus')" class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-500/25 border-emerald-400 text-emerald-200">+ Bonus</button>
-                    <button type="button" id="custom-rule-type-malus" onclick="setCustomRuleType('malus')" class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-slate-900 border-slate-700 text-slate-300">- Malus</button>
-                </div>
-                <div class="space-y-2">
-                    <input type="text" id="custom-rule-name" placeholder="Nome del Bonus o Malus..." class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label id="custom-rule-pts-label" class="block text-[10px] text-slate-400 mb-1">Punti (es. 10)</label>
-                            <input type="number" id="custom-rule-pts" min="1" placeholder="10" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
-                        </div>
-                        <div id="custom-rule-house2x-wrap">
-                            <label class="block text-[10px] text-slate-400 mb-1">Casata x2 (Opz.)</label>
-                            <select id="custom-rule-house2x" class="w-full min-h-[42px] px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
-                                <option value="">Nessuna</option>
-                                <option value="gryffindor">🦁 Grifondoro</option>
-                                <option value="slytherin">🐍 Serpeverde</option>
-                                <option value="hufflepuff">🦡 Tassorosso</option>
-                                <option value="ravenclaw">🦅 Corvonero</option>
-                            </select>
-                        </div>
+                    <div class="grid grid-cols-4 gap-1.5" id="lesson-rank-buttons">
+                        <button type="button" onclick="selectLessonRank(1)" data-rank="1" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-amber-400 bg-amber-500/25 text-amber-200 text-xs font-bold">1° (+50)</button>
+                        <button type="button" onclick="selectLessonRank(2)" data-rank="2" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">2° (+30)</button>
+                        <button type="button" onclick="selectLessonRank(3)" data-rank="3" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">3° (+15)</button>
+                        <button type="button" onclick="selectLessonRank(4)" data-rank="4" class="rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold">4° (+5)</button>
                     </div>
-                    <button type="button" onclick="addCustomRuleItem()" class="w-full min-h-[42px] rounded-xl bg-amber-500 text-slate-950 font-hogwarts font-extrabold text-xs hover:brightness-110 transition">
-                        <i class="fa-solid fa-plus mr-1"></i> <span id="custom-rule-add-btn-text">Aggiungi alla Lista</span>
+                </div>
+                <button type="button" onclick="submitLessonResult()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                    <i class="fa-solid fa-award mr-1"></i> <span data-i18n="confirmLessonBtn">Registra Piazzamento Lezione</span>
+                </button>
+            </div>
+
+            <!-- DOMANDA DEL GIORNO (GESTIONE ADMIN) -->
+            <div id="assign-panel-question" class="hidden parchment-box rounded-2xl p-4 border border-amber-400/35 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-hogwarts text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scroll"></i> <span data-i18n="dailyQuestionAdminTitle">Domanda del Giorno</span>
+                    </h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Corvonero x2 (+20 pt)</span>
+                </div>
+
+                <!-- Box Pubblicazione Admin -->
+                <div id="admin-question-publisher" class="space-y-2 bg-slate-950/75 p-3 rounded-xl border border-amber-500/25">
+                    <label class="block text-xs font-bold text-amber-200" data-i18n="publishQuestionLabel">Testo della Domanda (Solo Admin)</label>
+                    <textarea id="admin-question-input" rows="2" placeholder="Scrivi la domanda di oggi..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+                    <button type="button" onclick="publishDailyQuestion()" class="w-full min-h-[42px] py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+                        <i class="fa-solid fa-feather-pointed mr-1"></i> <span data-i18n="publishQuestionBtn">Pubblica Domanda per Oggi</span>
                     </button>
                 </div>
-                <div class="space-y-2 pt-2 border-t border-slate-800">
-                    <div id="admin-active-bonus-header" class="text-[11px] font-bold text-emerald-300">Bonus Attivi (tocca il cestino per rimuovere)</div>
-                    <div id="admin-rules-bonus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+
+                <div id="non-admin-question-notice" class="hidden text-xs text-slate-300 bg-slate-950/75 p-3 rounded-xl border border-slate-800">
+                    <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+                    <span data-i18n="nonAdminQuestionInfo">Puoi rispondere alla Domanda del Giorno direttamente dalla scheda Clessidre. Qui vedi lo stato della valutazione dell'Admin.</span>
                 </div>
-                <div class="space-y-2 pt-2 border-t border-slate-800">
-                    <div id="admin-active-malus-header" class="text-[11px] font-bold text-rose-300">Malus Attivi (tocca il cestino per rimuovere)</div>
-                    <div id="admin-rules-malus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+
+                <!-- Area Valutazione Risposte per Casata -->
+                <div id="question-evaluation-container" class="space-y-2.5"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 3: CLASSIFICA STUDENTI & CASATE
+        ====================================================== -->
+        <div id="tab-leaderboard" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35">
+                <h2 class="font-hogwarts text-sm font-bold text-amber-300 mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ranking-star"></i> <span data-i18n="studentsRankingTitle">Classifica Studenti di Hogwarts</span>
+                </h2>
+                <div id="students-leaderboard-list" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 4: REGISTRO INCANTATO DEI MOVIMENTI
+        ====================================================== -->
+        <div id="tab-log" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-hogwarts text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scroll"></i> <span data-i18n="activityLogTitle">Pergamena dei Punti</span>
+                    </h2>
+                    <span id="log-count-badge" class="text-[11px] text-slate-400 font-semibold">0 movimenti</span>
                 </div>
-            </section>
-        </main>
+                <div id="activity-log-list" class="space-y-2 max-h-[64vh] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================
+             TAB 5: REGOLAMENTO UFFICIALE & SELETTORE LINGUA
+        ====================================================== -->
+        <div id="tab-rules" class="hidden space-y-3">
+            <div class="parchment-box rounded-2xl p-4 border border-amber-400/35 space-y-3">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-500/25">
+                    <h2 class="font-hogwarts text-sm font-bold text-amber-300">
+                        <i class="fa-solid fa-book-open mr-1.5"></i><span data-i18n="rulesArticle1Title">Articolo I — Il Sistema dei Punti</span>
+                    </h2>
+                    <!-- Switch Lingua IT / EN -->
+                    <div class="inline-flex items-center bg-slate-950/90 p-1 rounded-xl border border-amber-500/35 shrink-0">
+                        <button type="button" id="lang-btn-it" onclick="setLanguage('it')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950">🇮🇹 IT</button>
+                        <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-amber-300">🇬🇧 EN</button>
+                    </div>
+                </div>
+
+                <div id="rules-content-body" class="space-y-3 text-xs text-slate-200 leading-relaxed"></div>
+
+                <!-- Pannello Admin: Gestione Bonus e Malus Personalizzati -->
+                <div id="admin-custom-rules-panel" class="hidden pt-3 border-t border-amber-500/30 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-hogwarts text-xs sm:text-sm font-extrabold text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span id="admin-rules-panel-title">Gestione Bonus e Malus (Admin)</span>
+                        </h3>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200">Admin</span>
+                    </div>
+
+                    <!-- Form Aggiungi Nuovo Bonus o Malus -->
+                    <div class="p-3 rounded-2xl bg-slate-950/85 border border-amber-500/25 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" id="custom-rule-type-bonus" onclick="setCustomRuleType('bonus')"
+                                class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-emerald-500/25 border-emerald-400 text-emerald-200">
+                                <i class="fa-solid fa-plus mr-1"></i>Bonus
+                            </button>
+                            <button type="button" id="custom-rule-type-malus" onclick="setCustomRuleType('malus')"
+                                class="min-h-[38px] py-1.5 rounded-xl text-xs font-bold border transition bg-slate-900 border-slate-700 text-slate-300">
+                                <i class="fa-solid fa-minus mr-1"></i>Malus
+                            </button>
+                        </div>
+
+                        <div>
+                            <input type="text" id="custom-rule-name" placeholder="Nome del Bonus o Malus..."
+                                class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1" id="custom-rule-pts-label">Punti (es. 10)</label>
+                                <input type="number" id="custom-rule-pts" min="1" max="500" placeholder="10"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                            </div>
+                            <div id="custom-rule-house2x-wrap">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bonus x2 Casata</label>
+                                <select id="custom-rule-house2x" class="w-full min-h-[40px] px-2.5 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-slate-200 focus:outline-none">
+                                    <option value="">Nessuna</option>
+                                    <option value="gryffindor">🦁 Grifondoro</option>
+                                    <option value="slytherin">🐍 Serpeverde</option>
+                                    <option value="hufflepuff">🦡 Tassorosso</option>
+                                    <option value="ravenclaw">🦅 Corvonero</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="addCustomRuleItem()" class="w-full min-h-[42px] py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow hover:brightness-110 active:scale-[0.99] transition">
+                            <i class="fa-solid fa-circle-plus mr-1"></i> <span id="custom-rule-add-btn-text">Aggiungi alla Lista</span>
+                        </button>
+                    </div>
+
+                    <!-- Liste Bonus & Malus Attivi con Rimuovi -->
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300" id="admin-active-bonus-header">Bonus Attivi (tocca il cestino per rimuovere)</div>
+                        <div id="admin-rules-bonus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300" id="admin-active-malus-header">Malus Attivi (tocca il cestino per rimuovere)</div>
+                        <div id="admin-rules-malus-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- BOTTOM NAV -->
-    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-amber-500/25 safe-bottom-nav">
-        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 px-2 pt-1.5">
-            <button type="button" id="nav-hourglasses" onclick="switchTab('hourglasses')" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-500/15">
+    <!-- =========================================================
+         BARRA DI NAVIGAZIONE INFERIORE HOGWARTS
+    ========================================================== -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-md border-t border-amber-400/35 px-2 pt-1.5 safe-bottom-nav">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+            <button type="button" onclick="switchTab('hourglasses')" id="nav-hourglasses" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-amber-300 bg-amber-500/15">
                 <i class="fa-solid fa-hourglass-half text-base"></i>
-                <span class="text-[10px] font-bold mt-0.5" data-i18n="navHourglasses">Clessidre</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navHourglasses">Clessidre</span>
             </button>
-            <button type="button" id="nav-assign" onclick="switchTab('assign')" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+            <button type="button" onclick="switchTab('assign')" id="nav-assign" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
                 <i class="fa-solid fa-wand-sparkles text-base"></i>
-                <span class="text-[10px] font-bold mt-0.5" data-i18n="navAssign">Assegna</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navAssign">Assegna</span>
             </button>
-            <button type="button" id="nav-leaderboard" onclick="switchTab('leaderboard')" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
-                <i class="fa-solid fa-ranking-star text-base"></i>
-                <span class="text-[10px] font-bold mt-0.5" data-i18n="navStandings">Classifica</span>
+            <button type="button" onclick="switchTab('leaderboard')" id="nav-leaderboard" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+                <i class="fa-solid fa-trophy text-base"></i>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navStandings">Classifica</span>
             </button>
-            <button type="button" id="nav-log" onclick="switchTab('log')" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+            <button type="button" onclick="switchTab('log')" id="nav-log" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
                 <i class="fa-solid fa-scroll text-base"></i>
-                <span class="text-[10px] font-bold mt-0.5" data-i18n="navLog">Registro</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navLog">Registro</span>
             </button>
-            <button type="button" id="nav-rules" onclick="switchTab('rules')" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
+            <button type="button" onclick="switchTab('rules')" id="nav-rules" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 hover:text-amber-200">
                 <i class="fa-solid fa-book-open text-base"></i>
-                <span class="text-[10px] font-bold mt-0.5" data-i18n="navRules">Regole</span>
+                <span class="text-[11px] font-bold mt-0.5 leading-tight" data-i18n="navRules">Regole</span>
             </button>
         </div>
     </nav>
 
     <!-- =========================================================
-         MODALE RIEPILOGO FINALE STILE SPOTIFY WRAPPED
+         MODALE RIEPILOGO FINALE (PRIMA GIOCATORI, POI CASATA VINCITRICE)
     ========================================================== -->
-    <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5 overflow-hidden">
-        <div class="parchment-box rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-amber-400/55 gold-glow flex flex-col justify-between relative min-h-[540px] max-h-[92vh]">
-            <!-- Barre di avanzamento stile Stories / Wrapped -->
-            <div>
-                <div class="flex items-center justify-between gap-2 mb-3">
-                    <div id="wrapped-progress-bars" class="flex-1 flex items-center gap-1"></div>
-                    <button type="button" onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-                <div class="text-center">
-                    <span id="wrapped-slide-eyebrow" class="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">✦ Hogwarts Wrapped ✦</span>
-                </div>
+    <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="parchment-box rounded-3xl max-w-md w-full p-5 border-2 border-amber-400/55 gold-glow space-y-4 my-auto">
+            <div class="text-center">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">✦ Ceremonia di Chiusura ✦</span>
+                <h2 class="font-hogwarts text-xl font-black gold-shimmer-text mt-1" data-i18n="finalSummaryTitle">Riepilogo Coppa delle Case</h2>
             </div>
 
-            <!-- Contenuto Dinamico della Slide -->
-            <div id="wrapped-slide-content" class="flex-1 flex flex-col justify-center py-4 overflow-y-auto no-scrollbar"></div>
-
-            <!-- Navigazione Slide -->
-            <div class="flex items-center justify-between gap-2 pt-3 border-t border-amber-500/20">
-                <button type="button" id="wrapped-prev-btn" onclick="prevWrappedSlide()" class="min-h-[46px] px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-xs hover:border-amber-400/50 transition">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> <span id="wrapped-prev-label">Indietro</span>
-                </button>
-                <button type="button" id="wrapped-next-btn" onclick="nextWrappedSlide()" class="min-h-[46px] flex-1 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-95 transition">
-                    <span id="wrapped-next-label">Avanti</span> <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
+            <!-- 1. Prima: Classifica Giocatori -->
+            <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-amber-500/25">
+                <h3 class="font-hogwarts text-xs font-bold text-amber-200 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-graduate text-amber-400"></i>
+                    <span data-i18n="topWizardsTitle">1. Migliori Maghi e Streghe</span>
+                </h3>
+                <div id="summary-players-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
             </div>
+
+            <!-- 2. Poi: Casata Vincitrice -->
+            <div class="bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-yellow-700/20 rounded-2xl p-4 border border-amber-400/45 text-center">
+                <h3 class="font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-crown text-amber-400 mr-1"></i>
+                    <span data-i18n="winningHouseTitle">2. Casata Vincitrice della Coppa</span>
+                </h3>
+                <div id="summary-winning-house" class="py-1"></div>
+                <div id="summary-houses-breakdown" class="grid grid-cols-2 gap-1.5 mt-3 text-left"></div>
+            </div>
+
+            <button type="button" onclick="closeSummaryModal()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg">
+                <span data-i18n="closeSummaryBtn">Torna alle Clessidre</span>
+            </button>
         </div>
     </div>
 
@@ -995,29 +1132,7 @@
             saveLocalRoom(session.roomCode, roomState);
             if (db) {
                 try {
-                    const roomPath = db.ref('rooms/' + session.roomCode);
-                    // Protegge le risposte già inviate da eventuali sovrascritture concorrenti
-                    const snap = await withTimeout(roomPath.once('value'), 2500);
-                    const remote = snap.val();
-                    if (remote && remote.dailyQuestions) {
-                        if (!roomState.dailyQuestions) roomState.dailyQuestions = {};
-                        Object.entries(remote.dailyQuestions).forEach(([dayKey, remoteQ]) => {
-                            if (!remoteQ || !remoteQ.answers) return;
-                            if (!roomState.dailyQuestions[dayKey]) {
-                                roomState.dailyQuestions[dayKey] = remoteQ;
-                                return;
-                            }
-                            const localQ = roomState.dailyQuestions[dayKey];
-                            localQ.answers = Object.assign({}, remoteQ.answers, localQ.answers || {});
-                            Object.entries(remoteQ.answers).forEach(([pid, rAns]) => {
-                                if (rAns && rAns.locked) {
-                                    localQ.answers[pid] = rAns;
-                                }
-                            });
-                            if (remoteQ.evaluated) localQ.evaluated = true;
-                        });
-                    }
-                    await withTimeout(roomPath.set(roomState), 3200);
+                    await withTimeout(db.ref('rooms/' + session.roomCode).set(roomState), 3200);
                 } catch (e) {
                     console.warn("Sync Firebase differita/locale:", e.message);
                 }
@@ -1076,27 +1191,6 @@
         /* =========================================================
            5. AUTENTICAZIONE & INGRESSO STANZA (CON GESTIONE ERRORI)
         ========================================================= */
-        function switchAuthMode(mode) {
-            authMode = mode;
-            const tabCreate = document.getElementById('auth-tab-create');
-            const tabJoin = document.getElementById('auth-tab-join');
-            const fieldComp = document.getElementById('field-comp-name');
-            const fieldCode = document.getElementById('field-room-code');
-
-            if (mode === 'create') {
-                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
-                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
-                fieldComp.classList.remove('hidden');
-                fieldCode.classList.add('hidden');
-            } else {
-                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
-                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
-                fieldComp.classList.add('hidden');
-                fieldCode.classList.remove('hidden');
-            }
-            applyTranslations();
-        }
-
         function renderHouseSelector() {
             const grid = document.getElementById('house-selector-grid');
             if (!grid) return;
@@ -1104,9 +1198,9 @@
                 const isSel = selectedAuthHouse === h.id;
                 return `
                     <button type="button" onclick="selectAuthHouse('${h.id}')"
-                        class="min-h-[48px] px-3 py-2.5 rounded-2xl border flex items-center justify-center gap-2 text-xs font-bold transition active:scale-95 ${isSel ? `${h.bgSoft} ${h.borderClass} ring-2 ring-amber-400 text-white shadow-lg` : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-amber-500/40'}">
-                        <span class="text-base">${h.emoji}</span>
-                        <span class="font-hogwarts">${h.name[currentLang] || h.name.it}</span>
+                        class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border text-left transition active:scale-95 ${isSel ? `${h.bgSoft} ${h.borderClass} ring-2 ring-amber-400` : 'bg-slate-950/80 border-slate-800 hover:border-amber-500/40'}">
+                        <span class="text-lg">${h.emoji}</span>
+                        <span class="font-hogwarts text-xs font-bold ${isSel ? 'text-white' : 'text-slate-300'}">${h.name[currentLang]}</span>
                     </button>
                 `;
             }).join('');
@@ -1117,34 +1211,59 @@
             renderHouseSelector();
         }
 
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const tabCreate = document.getElementById('auth-tab-create');
+            const tabJoin = document.getElementById('auth-tab-join');
+            const fieldComp = document.getElementById('field-comp-name');
+            const fieldCode = document.getElementById('field-room-code');
+            const submitLabel = document.getElementById('auth-submit-label');
+
+            if (mode === 'create') {
+                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
+                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                fieldComp.classList.remove('hidden');
+                fieldCode.classList.add('hidden');
+                submitLabel.textContent = currentLang === 'en' ? "Start House Cup" : "Inizia la Coppa delle Case";
+            } else {
+                tabJoin.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow";
+                tabCreate.className = "min-h-[44px] py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-amber-300";
+                fieldComp.classList.add('hidden');
+                fieldCode.classList.remove('hidden');
+                submitLabel.textContent = currentLang === 'en' ? "Enter Great Hall" : "Entra nella Sala Grande";
+            }
+        }
+
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let out = '';
-            for (let i = 0; i < 5; i++) {
-                out += chars[Math.floor(Math.random() * chars.length)];
-            }
-            return out;
+            let code = '';
+            for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            return code;
         }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
-            const playerName = (document.getElementById('input-player-name').value || '').trim();
-            if (!playerName) {
-                showToast(currentLang === 'en' ? 'Enter your name!' : 'Inserisci il tuo nome!');
-                return;
-            }
-
             const btn = document.getElementById('auth-submit-btn');
-            if (btn) btn.disabled = true;
+            const label = document.getElementById('auth-submit-label');
+            const origText = label.textContent;
 
             try {
-                const playerId = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+                const playerName = document.getElementById('input-player-name').value.trim();
+                if (!playerName) {
+                    showToast(currentLang === 'en' ? "Enter your wizard name!" : "Inserisci il tuo nome da mago!");
+                    return;
+                }
+
+                btn.disabled = true;
+                label.textContent = currentLang === 'en' ? "Casting spell..." : "Apertura portale...";
+
+                const playerId = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
                 if (authMode === 'create') {
-                    const compName = (document.getElementById('input-comp-name').value || '').trim() || 'Natale a Hogwarts';
+                    const compName = document.getElementById('input-comp-name').value.trim() || 'Natale a Hogwarts';
                     const roomCode = generateRoomCode();
 
-                    roomState = normalizeRoomState({
+                    roomState = {
                         compName,
                         roomCode,
                         adminId: playerId,
@@ -1154,68 +1273,73 @@
                         },
                         prefectsByDay: {},
                         logs: [],
-                        dailyQuestions: {},
-                        customBonuses: [],
-                        customMaluses: [],
-                        hiddenBonusIds: [],
-                        hiddenMalusIds: []
-                    });
+                        dailyQuestions: {}
+                    };
 
-                    session = { roomCode, playerId, playerName, house: selectedAuthHouse, isAdmin: true };
+                    session = { roomCode, playerId, isAdmin: true };
                     localStorage.setItem('hogwarts_session', JSON.stringify(session));
-                    saveLocalRoom(roomCode, roomState);
-
-                    if (db) {
-                        try {
-                            await withTimeout(db.ref('rooms/' + roomCode).set(roomState), 3500);
-                        } catch (err) {
-                            console.warn("Creazione stanza locale/in attesa sync:", err.message);
-                        }
-                    }
-
-                    subscribeToRoom(roomCode);
-                    enterApp();
-                    showToast(currentLang === 'en' ? `Room ${roomCode} created!` : `Stanza ${roomCode} creata!`);
-                } else {
-                    const roomCode = (document.getElementById('input-room-code').value || '').trim().toUpperCase();
-                    if (!roomCode) {
-                        showToast(currentLang === 'en' ? 'Enter the room code!' : 'Inserisci il codice stanza!');
-                        return;
-                    }
-
-                    let remoteData = null;
-                    if (db) {
-                        try {
-                            const snap = await withTimeout(db.ref('rooms/' + roomCode).once('value'), 4500);
-                            remoteData = snap.val();
-                        } catch (err) {
-                            console.warn("Lettura stanza Firebase:", err.message);
-                        }
-                    }
-
-                    const localData = loadLocalRoom(roomCode);
-                    const baseData = remoteData || localData;
-
-                    if (!baseData) {
-                        showToast(currentLang === 'en' ? 'Room not found! Check the code.' : 'Stanza non trovata! Controlla il codice.');
-                        return;
-                    }
-
-                    roomState = normalizeRoomState(baseData);
-                    roomState.roomCode = roomCode;
-                    roomState.players[playerId] = { id: playerId, name: playerName, house: selectedAuthHouse };
-
-                    const isAdmin = roomState.adminId === playerId;
-                    session = { roomCode, playerId, playerName, house: selectedAuthHouse, isAdmin };
-                    localStorage.setItem('hogwarts_session', JSON.stringify(session));
-
                     await persistRoomState();
-                    subscribeToRoom(roomCode);
                     enterApp();
-                    showToast(currentLang === 'en' ? `Joined room ${roomCode}!` : `Sei entrato nella stanza ${roomCode}!`);
+                } else {
+                    const roomCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+                    if (roomCode.length < 4) {
+                        showToast(currentLang === 'en' ? "Enter a valid room code!" : "Inserisci un codice stanza valido!");
+                        btn.disabled = false;
+                        label.textContent = origText;
+                        return;
+                    }
+
+                    let fetched = null;
+                    let dbError = null;
+                    if (db) {
+                        try {
+                            const snap = await withTimeout(db.ref('rooms/' + roomCode).once('value'), 6000);
+                            fetched = snap.val();
+                        } catch (err) {
+                            dbError = err;
+                            console.warn("Lettura Firebase errore/timeout:", err.message);
+                        }
+                    }
+                    if (!fetched) {
+                        fetched = loadLocalRoom(roomCode);
+                    }
+
+                    if (!fetched) {
+                        const errMsg = dbError
+                            ? (currentLang === 'en' ? "Connection error to Firebase. Check internet!" : "Errore di connessione al database. Controlla internet!")
+                            : (currentLang === 'en' ? "Room not found! Check the code." : "Stanza non trovata! Controlla il codice.");
+                        showToast(errMsg);
+                        btn.disabled = false;
+                        label.textContent = origText;
+                        return;
+                    }
+
+                    roomState = normalizeRoomState(fetched);
+                    // Riutilizza giocatore esistente se ha lo stesso nome
+                    const existing = Object.values(roomState.players).find(p => p.name.toLowerCase() === playerName.toLowerCase());
+                    const finalPlayerId = existing ? existing.id : playerId;
+
+                    roomState.players[finalPlayerId] = {
+                        id: finalPlayerId,
+                        name: playerName,
+                        house: selectedAuthHouse
+                    };
+
+                    session = {
+                        roomCode,
+                        playerId: finalPlayerId,
+                        isAdmin: roomState.adminId === finalPlayerId
+                    };
+                    localStorage.setItem('hogwarts_session', JSON.stringify(session));
+                    await persistRoomState();
+                    enterApp();
                 }
+            } catch (err) {
+                console.error(err);
+                showToast("Errore durante l'accesso. Riprova!");
             } finally {
-                if (btn) btn.disabled = false;
+                btn.disabled = false;
+                label.textContent = origText;
             }
         }
 
@@ -1223,35 +1347,31 @@
             document.getElementById('screen-auth').classList.add('hidden');
             document.getElementById('screen-app').classList.remove('hidden');
             document.getElementById('bottom-nav').classList.remove('hidden');
-            currentDay = 1;
-            applyTranslations();
+            currentDay = roomState.daysCount || 1;
+            subscribeToRoom(session.roomCode);
             renderAll();
-            switchTab('hourglasses');
-            switchAssignSubtab('bonus');
         }
 
         function leaveRoom() {
-            if (roomRef) {
-                roomRef.off();
-                roomRef = null;
-            }
+            if (roomRef) roomRef.off();
+            localStorage.removeItem('hogwarts_session');
             session = null;
             roomState = null;
-            localStorage.removeItem('hogwarts_session');
             document.getElementById('screen-app').classList.add('hidden');
             document.getElementById('bottom-nav').classList.add('hidden');
             document.getElementById('screen-auth').classList.remove('hidden');
         }
 
         /* =========================================================
-           6. CALCOLO PUNTEGGI & RENDERING GENERALE
+           6. CALCOLO PUNTEGGI CASATE & STUDENTI
         ========================================================= */
         function computeScores() {
             const houseTotals = { gryffindor: 0, slytherin: 0, hufflepuff: 0, ravenclaw: 0 };
             const playerTotals = {};
+
             if (!roomState) return { houseTotals, playerTotals };
 
-            Object.keys(roomState.players || {}).forEach(pid => {
+            Object.keys(roomState.players).forEach(pid => {
                 playerTotals[pid] = 0;
             });
 
@@ -1268,404 +1388,518 @@
             return { houseTotals, playerTotals };
         }
 
+        /* =========================================================
+           7. RENDERING INTERFACCIA PRINCIPALE
+        ========================================================= */
         function renderAll() {
             if (!roomState || !session) return;
 
-            document.getElementById('header-comp-name').textContent = roomState.compName || 'Natale a Hogwarts';
-            document.getElementById('header-room-code').textContent = session.roomCode || '-----';
+            document.getElementById('header-comp-name').textContent = roomState.compName;
+            document.getElementById('header-room-code').textContent = roomState.roomCode;
 
             const isAdmin = roomState.adminId === session.playerId;
             session.isAdmin = isAdmin;
-
-            // Visibilità tab Lezioni e Domanda in Assegna (solo Admin)
+            // Mostra le tab "Lezioni" e "Domanda" nel menu Assegna solo all'Admin
             const subtabsBar = document.getElementById('assign-subtabs-bar');
-            const btnLessons = document.getElementById('subtab-btn-lessons');
-            const btnQuestion = document.getElementById('subtab-btn-question');
-            if (btnLessons) btnLessons.classList.toggle('hidden', !isAdmin);
-            if (btnQuestion) btnQuestion.classList.toggle('hidden', !isAdmin);
-            if (subtabsBar) {
-                subtabsBar.className = isAdmin
-                    ? "grid grid-cols-4 gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800"
-                    : "grid grid-cols-2 gap-1 bg-slate-950/85 p-1 rounded-2xl border border-slate-800";
+            const lSubtabBtn = document.getElementById('subtab-btn-lessons');
+            const qSubtabBtn = document.getElementById('subtab-btn-question');
+            if (subtabsBar && lSubtabBtn && qSubtabBtn) {
+                lSubtabBtn.classList.toggle('hidden', !isAdmin);
+                qSubtabBtn.classList.toggle('hidden', !isAdmin);
+                subtabsBar.classList.toggle('grid-cols-4', isAdmin);
+                subtabsBar.classList.toggle('grid-cols-2', !isAdmin);
+                const lPanel = document.getElementById('assign-panel-lessons');
+                const qPanel = document.getElementById('assign-panel-question');
+                if (!isAdmin && ((lPanel && !lPanel.classList.contains('hidden')) || (qPanel && !qPanel.classList.contains('hidden')))) {
+                    switchAssignSubtab('bonus');
+                }
             }
 
-            renderDaysBar();
-            renderPrefectSelect();
+            renderDaysAndPrefect();
             renderHourglasses();
-            renderPersonalCard();
-            renderDailyQuestionBox();
-            renderPlayerSelects();
-            renderBonusButtons();
-            renderMalusButtons();
-            renderLessonButtons();
-            updateBonusPreview();
-            updateMalusPreview();
+            renderHourglassDailyQuestion();
+            populateAssignSelects();
+            renderDailyQuestionAdminPanel();
             renderLeaderboard();
             renderActivityLog();
             renderAdminRulesManager();
         }
 
-        function renderDaysBar() {
-            const container = document.getElementById('days-pills-container');
-            if (!container || !roomState) return;
-            const daysCount = roomState.daysCount || 1;
-            if (currentDay > daysCount) currentDay = daysCount;
+        function renderDaysAndPrefect() {
+            const pills = document.getElementById('days-pills-container');
+            const totalDays = roomState.daysCount || 1;
+            if (currentDay > totalDays) currentDay = totalDays;
 
             let html = '';
-            for (let d = 1; d <= daysCount; d++) {
+            for (let d = 1; d <= totalDays; d++) {
                 const active = d === currentDay;
-                html += `<button type="button" onclick="selectDay(${d})" class="min-h-[36px] shrink-0 px-3 py-1 rounded-xl text-xs font-bold transition ${active ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-950/80 border border-slate-800 text-slate-300 hover:border-amber-500/40'}">${currentLang === 'en' ? 'Day' : 'Giorno'} ${d}</button>`;
+                html += `
+                    <button type="button" onclick="selectDay(${d})"
+                        class="min-h-[36px] shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 shadow' : 'bg-slate-950/80 text-slate-300 border border-slate-800 hover:border-amber-500/40'}">
+                        ${currentLang === 'en' ? 'Day' : 'Giorno'} ${d}
+                    </button>
+                `;
             }
-            container.innerHTML = html;
+            pills.innerHTML = html;
+
+            // Selettore Prefetto (1 sola volta in tutto il torneo)
+            const selectPrefect = document.getElementById('select-prefect');
+            const currentPrefectId = (roomState.prefectsByDay && roomState.prefectsByDay[currentDay]) || '';
+            const usedPrefects = new Set(
+                Object.entries(roomState.prefectsByDay || {})
+                    .filter(([dayKey, pid]) => Number(dayKey) !== currentDay && pid)
+                    .map(([, pid]) => pid)
+            );
+
+            let optHtml = `<option value="">${currentLang === 'en' ? '— None —' : '— Nessuno —'}</option>`;
+            Object.values(roomState.players).forEach(p => {
+                const alreadyUsed = usedPrefects.has(p.id);
+                const h = HOUSES[p.house];
+                optHtml += `<option value="${p.id}" ${p.id === currentPrefectId ? 'selected' : ''} ${alreadyUsed ? 'disabled' : ''}>
+                    ${h ? h.emoji : ''} ${p.name} ${alreadyUsed ? (currentLang === 'en' ? '(Used)' : '(Già stato)') : ''}
+                </option>`;
+            });
+            selectPrefect.innerHTML = optHtml;
+            selectPrefect.disabled = !session.isAdmin;
         }
 
         function selectDay(d) {
             currentDay = d;
+            draftHouseDecisions = {};
             renderAll();
         }
 
         async function addNewDay() {
-            if (!roomState) return;
+            if (!session.isAdmin) return;
             roomState.daysCount = (roomState.daysCount || 1) + 1;
             currentDay = roomState.daysCount;
             await persistRoomState();
             renderAll();
-            showToast(currentLang === 'en' ? `Day ${currentDay} added!` : `Giorno ${currentDay} aggiunto!`);
-        }
-
-        function renderPrefectSelect() {
-            const sel = document.getElementById('select-prefect');
-            if (!sel || !roomState) return;
-            const players = Object.values(roomState.players || {});
-            const currentPrefect = (roomState.prefectsByDay && roomState.prefectsByDay[currentDay]) || '';
-
-            // Giocatori già stati prefetto in altri giorni
-            const usedElsewhere = new Set();
-            Object.entries(roomState.prefectsByDay || {}).forEach(([dayKey, pid]) => {
-                if (Number(dayKey) !== currentDay && pid) usedElsewhere.add(pid);
-            });
-
-            let html = `<option value="">${currentLang === 'en' ? '— None —' : '— Nessuno —'}</option>`;
-            players.forEach(p => {
-                const disabled = usedElsewhere.has(p.id) ? 'disabled' : '';
-                const selected = p.id === currentPrefect ? 'selected' : '';
-                const h = HOUSES[p.house] || HOUSES.gryffindor;
-                html += `<option value="${p.id}" ${selected} ${disabled}>${h.emoji} ${p.name}${disabled ? ' (già usato)' : ''}</option>`;
-            });
-            sel.innerHTML = html;
+            showToast(currentLang === 'en' ? `Day ${currentDay} unlocked!` : `Giorno ${currentDay} sbloccato!`);
         }
 
         async function setDayPrefect(playerId) {
-            if (!roomState) return;
+            if (!session.isAdmin) return;
             if (!roomState.prefectsByDay) roomState.prefectsByDay = {};
-            if (playerId) {
-                roomState.prefectsByDay[currentDay] = playerId;
-            } else {
-                delete roomState.prefectsByDay[currentDay];
-            }
+            roomState.prefectsByDay[currentDay] = playerId || null;
             await persistRoomState();
             renderAll();
-            showToast(currentLang === 'en' ? 'Prefect updated!' : 'Prefetto del giorno aggiornato!');
+            if (playerId && roomState.players[playerId]) {
+                showToast(`🛡️ ${roomState.players[playerId].name} nominato Prefetto del Giorno!`);
+            }
         }
 
         function renderHourglasses() {
+            const { houseTotals, playerTotals } = computeScores();
+            const maxScore = Math.max(100, ...Object.values(houseTotals));
+
+            // Casata in testa
+            const sortedHouses = Object.values(HOUSES).sort((a, b) => houseTotals[b.id] - houseTotals[a.id]);
+            const topHouse = sortedHouses[0];
+            const topPts = houseTotals[topHouse.id];
+            document.getElementById('leader-badge').textContent = topPts > 0
+                ? `${topHouse.emoji} ${topHouse.name[currentLang]}`
+                : (currentLang === 'en' ? 'Tie' : 'Parità');
+
+            // Ordine delle gemme: colori ricchi stile serie HBO
+            const gemPalette = {
+                gryffindor: ['#fda4af', '#e11d48', '#be123c', '#881337'],
+                slytherin: ['#bef264', '#22c55e', '#15803d', '#14532d'],
+                hufflepuff: ['#fef08a', '#f59e0b', '#d97706', '#92400e'],
+                ravenclaw: ['#bfdbfe', '#3b82f6', '#1d4ed8', '#1e3a8a']
+            };
+
             const grid = document.getElementById('hourglasses-grid');
-            if (!grid || !roomState) return;
-            const { houseTotals } = computeScores();
+            grid.innerHTML = Object.values(HOUSES).map(h => {
+                const pts = houseTotals[h.id] || 0;
+                const fillRatio = Math.max(0.08, Math.min(1, Math.max(0, pts) / maxScore));
+                const bottomH = Math.round(fillRatio * 48); // altezza gemme in basso (max 48px)
+                const bottomY = 128 - bottomH;
+                const topH = Math.round((1 - fillRatio * 0.72) * 26); // residuo in alto
+                const topY = 60 - topH;
+                const colors = gemPalette[h.id] || gemPalette.gryffindor;
 
-            const entries = Object.values(HOUSES).map(h => ({ ...h, pts: houseTotals[h.id] || 0 }));
-            const maxAbs = Math.max(100, ...entries.map(e => Math.abs(e.pts)));
-            const sorted = [...entries].sort((a, b) => b.pts - a.pts);
-
-            const leaderBadge = document.getElementById('leader-badge');
-            if (leaderBadge) {
-                if (sorted[0].pts === sorted[1].pts) {
-                    leaderBadge.textContent = currentLang === 'en' ? 'Tie' : 'Parità';
-                } else {
-                    leaderBadge.textContent = `${sorted[0].emoji} ${sorted[0].name[currentLang]}`;
-                }
-            }
-
-            grid.innerHTML = entries.map((h, idx) => {
-                const ratio = Math.max(0.08, Math.min(1, Math.max(0, h.pts) / maxAbs));
-                const bottomGemsCount = Math.max(4, Math.round(ratio * 18));
-                const topGemsCount = Math.max(3, 20 - bottomGemsCount);
-                const gradId = `hboGrad_${h.id}_${idx}`;
-                const glowId = `hboGlow_${h.id}_${idx}`;
-
-                const makeGems = (count, isBottom) => {
+                // Generazione sfaccettature gemme luminose (alto e basso)
+                const buildGems = (startY, height, isBottom) => {
+                    if (height <= 2) return '';
                     let gems = '';
+                    const count = isBottom ? Math.max(6, Math.round(height * 0.65)) : Math.max(4, Math.round(height * 0.45));
                     for (let i = 0; i < count; i++) {
-                        const cx = 14 + ((i * 19 + idx * 7) % 34);
-                        const cy = isBottom ? (131 - Math.floor(i / 4) * 7) : (56 - Math.floor(i / 4) * 6);
-                        const r = 2.2 + (i % 3) * 0.9;
-                        const op = 0.65 + (i % 4) * 0.1;
-                        gems += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${gradId})" opacity="${op}" class="hbo-gem-sparkle" style="animation-delay:${(i * 0.17).toFixed(2)}s"/>`;
+                        const row = (i * 17) % 100;
+                        const gy = startY + (row / 100) * Math.max(2, height - 3);
+                        const spread = isBottom ? 10 + Math.min(12, (gy - 82) * 0.35) : 12 - Math.max(0, (gy - 34) * 0.28);
+                        const gx = 32 + (((i * 29) % 100) / 100 - 0.5) * 2 * Math.max(4, spread);
+                        const r = 1.6 + (i % 3) * 0.75;
+                        const c = colors[i % colors.length];
+                        const delay = ((i % 5) * 0.35).toFixed(2);
+                        gems += `<polygon points="${gx.toFixed(1)},${(gy - r).toFixed(1)} ${(gx + r).toFixed(1)},${gy.toFixed(1)} ${gx.toFixed(1)},${(gy + r).toFixed(1)} ${(gx - r).toFixed(1)},${gy.toFixed(1)}" fill="${c}" class="hbo-gem-sparkle" style="animation-delay:${delay}s" />`;
                     }
                     return gems;
                 };
 
                 return `
-                    <div class="flex flex-col items-center text-center bg-slate-950/65 rounded-2xl p-2 border ${h.borderClass}">
-                        <div class="text-base leading-none">${h.emoji}</div>
-                        <div class="font-hogwarts text-[10px] font-bold ${h.textClass} truncate w-full mt-1">${h.name[currentLang]}</div>
-                        <div class="hbo-hourglass-wrapper my-1">
+                    <div class="rounded-2xl p-2 bg-gradient-to-b from-stone-900/90 via-slate-950/90 to-stone-950/95 border ${h.borderClass} flex flex-col items-center text-center relative overflow-hidden">
+                        <div class="text-base mb-0.5">${h.emoji}</div>
+                        <div class="font-hogwarts text-[11px] font-bold ${h.textClass} truncate w-full mb-1">${h.name[currentLang]}</div>
+
+                        <div class="hbo-hourglass-wrapper">
                             <div class="hbo-stone-pillar left"></div>
                             <div class="hbo-stone-pillar right"></div>
-                            <svg class="hbo-hourglass-svg" viewBox="0 0 62 154" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <svg class="hbo-hourglass-svg" viewBox="0 0 64 148" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
-                                    <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
-                                        <stop offset="35%" stop-color="${h.color}"/>
-                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.85"/>
-                                    </linearGradient>
-                                    <radialGradient id="${glowId}" cx="50%" cy="50%" r="50%">
-                                        <stop offset="0%" stop-color="${h.color}" stop-opacity="0.45"/>
-                                        <stop offset="100%" stop-color="${h.color}" stop-opacity="0"/>
+                                    <!-- Forma a goccia superiore e inferiore stile HBO -->
+                                    <clipPath id="clip-top-${h.id}">
+                                        <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z" />
+                                    </clipPath>
+                                    <clipPath id="clip-bot-${h.id}">
+                                        <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z" />
+                                    </clipPath>
+                                    <radialGradient id="glow-top-${h.id}" cx="50%" cy="18%" r="55%">
+                                        <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.92" />
+                                        <stop offset="50%" stop-color="${h.color}" stop-opacity="0.22" />
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
                                     </radialGradient>
-                                    <linearGradient id="bronzeNeck_${idx}" x1="0" y1="0" x2="1" y2="0">
-                                        <stop offset="0%" stop-color="#4a3723"/>
-                                        <stop offset="45%" stop-color="#d4a359"/>
-                                        <stop offset="75%" stop-color="#8c6239"/>
-                                        <stop offset="100%" stop-color="#3b2b1a"/>
+                                    <radialGradient id="glow-bot-${h.id}" cx="50%" cy="88%" r="55%">
+                                        <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.88" />
+                                        <stop offset="45%" stop-color="${h.color}" stop-opacity="0.35" />
+                                        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+                                    </radialGradient>
+                                    <linearGradient id="bronze-band-${h.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#3b2f21" />
+                                        <stop offset="35%" stop-color="#b08d57" />
+                                        <stop offset="55%" stop-color="#e5c890" />
+                                        <stop offset="80%" stop-color="#7c5e35" />
+                                        <stop offset="100%" stop-color="#2b2116" />
                                     </linearGradient>
                                 </defs>
-                                <ellipse cx="31" cy="18" rx="22" ry="12" fill="url(#${glowId})"/>
-                                <ellipse cx="31" cy="138" rx="22" ry="12" fill="url(#${glowId})"/>
-                                <path d="M12 10 C12 4, 50 4, 50 10 C50 38, 55 56, 36 74 L26 74 C7 56, 12 38, 12 10 Z" fill="rgba(226,232,240,0.12)" stroke="rgba(253,230,138,0.45)" stroke-width="1.5"/>
-                                <path d="M26 80 L36 80 C55 98, 50 116, 50 144 C50 150, 12 150, 12 144 C12 116, 7 98, 26 80 Z" fill="rgba(226,232,240,0.12)" stroke="rgba(253,230,138,0.45)" stroke-width="1.5"/>
-                                ${makeGems(topGemsCount, false)}
-                                ${makeGems(bottomGemsCount, true)}
-                                <rect x="21" y="72" width="20" height="10" rx="3" fill="url(#bronzeNeck_${idx})" stroke="#fde68a" stroke-opacity="0.4" stroke-width="0.7"/>
-                                <line x1="21" y1="32" x2="22" y2="62" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
-                                <line x1="21" y1="92" x2="22" y2="128" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
+
+                                <!-- Vetro interno + bagliore caldo dall'alto -->
+                                <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z"
+                                    fill="rgba(255,255,255,0.08)" stroke="rgba(253,230,138,0.42)" stroke-width="1.2" />
+                                <path d="M 32,12 C 13,12 10,28 13,44 C 16,56 26,64 28,68 L 36,68 C 38,64 48,56 51,44 C 54,28 51,12 32,12 Z"
+                                    fill="url(#glow-top-${h.id})" />
+
+                                <!-- Gemme ampolla superiore -->
+                                <g clip-path="url(#clip-top-${h.id})">
+                                    <rect x="8" y="${topY}" width="48" height="${topH + 10}" fill="${colors[2]}" fill-opacity="0.55" />
+                                    ${buildGems(topY, topH, false)}
+                                </g>
+
+                                <!-- Vetro interno + bagliore caldo dal basso -->
+                                <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z"
+                                    fill="rgba(255,255,255,0.08)" stroke="rgba(253,230,138,0.42)" stroke-width="1.2" />
+                                <path d="M 28,80 C 26,84 16,92 13,106 C 10,122 13,134 32,134 C 51,134 54,122 51,106 C 48,92 38,84 36,80 Z"
+                                    fill="url(#glow-bot-${h.id})" />
+
+                                <!-- Gemme ampolla inferiore (livello punti) -->
+                                <g clip-path="url(#clip-bot-${h.id})">
+                                    <rect x="8" y="${bottomY}" width="48" height="${bottomH + 12}" fill="${colors[1]}" fill-opacity="0.72" />
+                                    ${buildGems(bottomY, bottomH, true)}
+                                </g>
+
+                                <!-- Attacchi laterali in bronzo antico -->
+                                <rect x="4" y="70" width="56" height="8" rx="3" fill="url(#bronze-band-${h.id})" opacity="0.92" />
+                                <!-- Fascia centrale in bronzo antico -->
+                                <rect x="23" y="66" width="18" height="16" rx="4" fill="url(#bronze-band-${h.id})" stroke="#3b2f21" stroke-width="0.8" />
+                                <line x1="23" y1="70" x2="41" y2="70" stroke="#fef3c7" stroke-opacity="0.4" stroke-width="0.8" />
+                                <line x1="23" y1="78" x2="41" y2="78" stroke="#1f1710" stroke-opacity="0.6" stroke-width="0.8" />
+
+                                <!-- Supporti superiore e inferiore in bronzo -->
+                                <ellipse cx="32" cy="11" rx="8" ry="2.5" fill="url(#bronze-band-${h.id})" />
+                                <ellipse cx="32" cy="135" rx="9" ry="3" fill="url(#bronze-band-${h.id})" />
+
+                                <!-- Riflessi verticali del vetro -->
+                                <path d="M 19,20 C 16,28 17,40 22,52" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round" />
+                                <path d="M 21,96 C 17,108 16,118 20,126" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round" />
                             </svg>
                         </div>
-                        <div class="font-hogwarts text-xs font-black text-white">${h.pts} pt</div>
+
+                        <div class="mt-1 font-hogwarts text-sm font-black text-white">${pts} <span class="text-[10px] font-sans font-normal text-amber-300">pt</span></div>
                     </div>
                 `;
             }).join('');
+
+            // Tessera giocatore corrente
+            const me = roomState.players[session.playerId];
+            if (me) {
+                const myHouse = HOUSES[me.house] || HOUSES.gryffindor;
+                const iconBox = document.getElementById('me-house-icon');
+                iconBox.className = `w-10 h-10 rounded-2xl flex items-center justify-center text-lg border ${myHouse.borderClass} ${myHouse.bgSoft} shrink-0`;
+                iconBox.textContent = myHouse.emoji;
+                document.getElementById('me-name-display').textContent = `${me.name} • ${myHouse.name[currentLang]}`;
+                document.getElementById('me-points-display').textContent = `${playerTotals[me.id] || 0} pt`;
+            }
         }
 
-        function renderPersonalCard() {
-            if (!session || !roomState) return;
-            const { playerTotals } = computeScores();
-            const h = HOUSES[session.house] || HOUSES.gryffindor;
-            document.getElementById('me-house-icon').textContent = h.emoji;
-            document.getElementById('me-name-display').textContent = session.playerName;
-            document.getElementById('me-points-display').textContent = `${playerTotals[session.playerId] || 0} pt`;
-        }
-
-        function renderDailyQuestionBox() {
+        /* =========================================================
+           8. DOMANDA DEL GIORNO (CLESSIDRE + ADMIN EVALUATION)
+        ========================================================= */
+        function renderHourglassDailyQuestion() {
             const box = document.getElementById('hourglass-daily-question-box');
-            if (!box || !roomState || !session) return;
-            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            const qData = (roomState.dailyQuestions && roomState.dailyQuestions[currentDay]) || null;
+
             if (!qData || !qData.text) {
                 box.classList.add('hidden');
                 return;
             }
+
             box.classList.remove('hidden');
             document.getElementById('hdq-day-badge').textContent = `${currentLang === 'en' ? 'Day' : 'Giorno'} ${currentDay}`;
             document.getElementById('hdq-question-text').textContent = qData.text;
 
             const formArea = document.getElementById('hdq-answer-form-area');
             const closedNotice = document.getElementById('hdq-closed-notice');
-            const statusEl = document.getElementById('hdq-my-status');
-            const inputEl = document.getElementById('hdq-player-answer-input');
-            const submitBtn = formArea ? formArea.querySelector('button') : null;
+            const myStatus = document.getElementById('hdq-my-status');
+            const input = document.getElementById('hdq-player-answer-input');
+            const submitBtn = formArea.querySelector('button[type="button"]');
+            const myAns = qData.answers && qData.answers[session.playerId];
 
             if (qData.evaluated) {
                 formArea.classList.add('hidden');
                 closedNotice.classList.remove('hidden');
+            } else if (myAns) {
+                formArea.classList.remove('hidden');
+                closedNotice.classList.add('hidden');
+                input.value = myAns.text;
+                input.disabled = true;
+                if (submitBtn) submitBtn.classList.add('hidden');
+                myStatus.classList.remove('hidden');
+                myStatus.textContent = `✓ ${currentLang === 'en' ? 'Your sent answer:' : 'Risposta inviata:'} "${myAns.text}"`;
             } else {
                 formArea.classList.remove('hidden');
                 closedNotice.classList.add('hidden');
-                const myAns = qData.answers && qData.answers[session.playerId];
-                if (myAns) {
-                    if (inputEl) inputEl.classList.add('hidden');
-                    if (submitBtn) submitBtn.classList.add('hidden');
-                    statusEl.textContent = currentLang === 'en'
-                        ? `🔒 Final answer submitted: "${myAns.text}"`
-                        : `🔒 Risposta definitiva inviata: "${myAns.text}"`;
-                    statusEl.classList.remove('hidden');
-                } else {
-                    if (inputEl) {
-                        inputEl.value = '';
-                        inputEl.classList.remove('hidden');
-                    }
-                    if (submitBtn) submitBtn.classList.remove('hidden');
-                    statusEl.classList.add('hidden');
-                }
+                input.disabled = false;
+                if (submitBtn) submitBtn.classList.remove('hidden');
+                if (document.activeElement !== input) input.value = '';
+                myStatus.classList.add('hidden');
             }
-
-            renderAdminQuestionPanel(qData);
-        }
-
-        function renderAdminQuestionPanel(qData) {
-            const isAdmin = roomState && session && roomState.adminId === session.playerId;
-            const pubArea = document.getElementById('admin-question-publisher');
-            const nonAdminNotice = document.getElementById('non-admin-question-notice');
-            const evalContainer = document.getElementById('question-evaluation-container');
-            if (!pubArea || !nonAdminNotice || !evalContainer) return;
-
-            pubArea.classList.toggle('hidden', !isAdmin);
-            nonAdminNotice.classList.toggle('hidden', isAdmin);
-
-            if (!qData || !qData.answers) {
-                evalContainer.innerHTML = `<p class="text-xs text-slate-400 italic">${currentLang === 'en' ? 'No answers submitted yet.' : 'Nessuna risposta inviata per oggi.'}</p>`;
-                return;
-            }
-
-            const entries = Object.entries(qData.answers);
-            if (!entries.length) {
-                evalContainer.innerHTML = `<p class="text-xs text-slate-400 italic">${currentLang === 'en' ? 'No answers submitted yet.' : 'Nessuna risposta inviata per oggi.'}</p>`;
-                return;
-            }
-
-            evalContainer.innerHTML = entries.map(([pid, ans]) => {
-                const p = roomState.players[pid];
-                if (!p) return '';
-                const h = HOUSES[p.house] || HOUSES.gryffindor;
-                const decision = draftHouseDecisions[pid] || (ans.awarded ? 'correct' : 'none');
-                return `
-                    <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-white">${h.emoji} ${p.name}</span>
-                            <span class="text-[10px] text-slate-400">${h.name[currentLang]}</span>
-                        </div>
-                        <p class="text-xs text-amber-200 bg-slate-900/80 p-2 rounded-lg">${ans.text}</p>
-                        ${isAdmin && !qData.evaluated ? `
-                            <div class="flex gap-2">
-                                <button type="button" onclick="setDraftQuestionDecision('${pid}', 'correct')" class="flex-1 min-h-[34px] rounded-lg text-xs font-bold border ${decision === 'correct' ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">+20 pt</button>
-                                <button type="button" onclick="setDraftQuestionDecision('${pid}', 'wrong')" class="flex-1 min-h-[34px] rounded-lg text-xs font-bold border ${decision === 'wrong' ? 'bg-rose-500 text-white border-rose-300' : 'bg-slate-900 text-slate-300 border-slate-700'}">0 pt</button>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('') + (isAdmin && !qData.evaluated ? `
-                <button type="button" onclick="evaluateDailyQuestion()" class="w-full min-h-[44px] rounded-xl bg-emerald-500 text-slate-950 font-hogwarts font-extrabold text-xs">Conferma Valutazioni</button>
-            ` : '');
-        }
-
-        function setDraftQuestionDecision(pid, status) {
-            draftHouseDecisions[pid] = status;
-            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
-            renderAdminQuestionPanel(qData);
-        }
-
-        async function publishDailyQuestion() {
-            if (!session || !session.isAdmin || !roomState) return;
-            const input = document.getElementById('admin-question-input');
-            const text = (input.value || '').trim();
-            if (!text) return;
-
-            if (!roomState.dailyQuestions) roomState.dailyQuestions = {};
-            roomState.dailyQuestions[currentDay] = {
-                text,
-                evaluated: false,
-                answers: {}
-            };
-            draftHouseDecisions = {};
-            input.value = '';
-            await persistRoomState();
-            renderAll();
-            showToast(currentLang === 'en' ? 'Question published!' : 'Domanda del giorno pubblicata!');
         }
 
         async function submitPlayerDailyAnswer() {
-            if (!session || !roomState) return;
-            if (!roomState.dailyQuestions || !roomState.dailyQuestions[currentDay]) return;
-            const qData = roomState.dailyQuestions[currentDay];
-            if (qData.evaluated) return;
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData || qData.evaluated) return;
+            if (qData.answers && qData.answers[session.playerId]) return;
 
-            // Controllo remoto preventivo prima di scrivere
-            if (db) {
-                try {
-                    const snap = await withTimeout(db.ref(`rooms/${session.roomCode}/dailyQuestions/${currentDay}/answers/${session.playerId}`).once('value'), 2500);
-                    if (snap.exists()) {
-                        qData.answers = Object.assign({}, qData.answers || {}, { [session.playerId]: snap.val() });
-                        renderAll();
-                        showToast(currentLang === 'en' ? 'You have already submitted your answer!' : 'Hai già inviato la tua risposta!');
-                        return;
-                    }
-                } catch {}
-            }
-
-            if (qData.answers && qData.answers[session.playerId]) {
-                showToast(currentLang === 'en' ? 'You have already submitted your answer!' : 'Hai già inviato la tua risposta!');
+            const input = document.getElementById('hdq-player-answer-input');
+            const ansText = input.value.trim();
+            if (!ansText) {
+                showToast(currentLang === 'en' ? "Write an answer first!" : "Scrivi prima una risposta!");
                 return;
             }
 
-            const input = document.getElementById('hdq-player-answer-input');
-            const text = (input.value || '').trim();
-            if (!text) return;
+            const me = roomState.players[session.playerId];
+            if (!me) return;
 
             if (!qData.answers) qData.answers = {};
-
             qData.answers[session.playerId] = {
-                text,
-                awarded: false,
-                locked: true,
+                playerId: me.id,
+                playerName: me.name,
+                house: me.house,
+                text: ansText,
                 timestamp: Date.now()
             };
 
             await persistRoomState();
             renderAll();
-            showToast(currentLang === 'en' ? 'Answer sent!' : 'Risposta inviata!');
+            showToast(currentLang === 'en' ? "Answer sent to Hogwarts!" : "Risposta inviata all'Admin!");
         }
 
-        async function evaluateDailyQuestion() {
-            if (!session || !session.isAdmin || !roomState) return;
-            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
-            if (!qData || !qData.answers) return;
+        async function publishDailyQuestion() {
+            if (!session.isAdmin) return;
+            const input = document.getElementById('admin-question-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast(currentLang === 'en' ? "Enter the question text!" : "Scrivi il testo della domanda!");
+                return;
+            }
 
+            if (!roomState.dailyQuestions) roomState.dailyQuestions = {};
+            const existing = roomState.dailyQuestions[currentDay] || {};
+            roomState.dailyQuestions[currentDay] = {
+                text,
+                evaluated: existing.evaluated || false,
+                answers: existing.answers || {},
+                decisions: existing.decisions || {}
+            };
+
+            input.value = '';
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Question published on Hourglasses!" : "Domanda pubblicata sulle Clessidre!");
+        }
+
+        function setDraftHouseDecision(houseId, status) {
+            draftHouseDecisions[houseId] = status;
+            renderDailyQuestionAdminPanel();
+        }
+
+        function renderDailyQuestionAdminPanel() {
+            const isAdmin = session.isAdmin;
+            document.getElementById('admin-question-publisher').classList.toggle('hidden', !isAdmin);
+            document.getElementById('non-admin-question-notice').classList.toggle('hidden', isAdmin);
+
+            const container = document.getElementById('question-evaluation-container');
+            const qData = (roomState.dailyQuestions && roomState.dailyQuestions[currentDay]) || null;
+
+            if (!qData || !qData.text) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">${currentLang === 'en' ? 'No question published for this day yet.' : 'Nessuna domanda pubblicata per questa giornata.'}</p>`;
+                return;
+            }
+
+            const answersList = qData.answers ? Object.values(qData.answers) : [];
+            const savedDecisions = qData.decisions || {};
+
+            let html = `
+                <div class="bg-slate-950/85 p-3 rounded-xl border border-amber-500/30">
+                    <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">${currentLang === 'en' ? 'Active Question' : 'Domanda Attiva'} (${currentLang === 'en' ? 'Day' : 'Giorno'} ${currentDay})</div>
+                    <p class="text-xs text-white font-medium">${qData.text}</p>
+                </div>
+            `;
+
+            Object.values(HOUSES).forEach(h => {
+                const ptsReward = h.id === 'ravenclaw' ? 20 : 10;
+                const houseAnswers = answersList.filter(a => a.house === h.id);
+                const decision = qData.evaluated
+                    ? (savedDecisions[h.id] || 'wrong')
+                    : (draftHouseDecisions[h.id] || savedDecisions[h.id] || '');
+
+                const answersHtml = houseAnswers.length
+                    ? houseAnswers.map(a => `<div class="text-xs bg-slate-900/90 px-2.5 py-1.5 rounded-lg border border-slate-800 text-slate-200 mt-1"><strong class="${h.textClass}">${a.playerName}:</strong> "${a.text}"</div>`).join('')
+                    : `<div class="text-[11px] text-slate-500 italic mt-1">${currentLang === 'en' ? 'No answers submitted yet' : 'Nessuna risposta inviata'}</div>`;
+
+                html += `
+                    <div class="p-3 rounded-xl bg-slate-950/75 border ${h.borderClass}">
+                        <div class="flex items-center justify-between">
+                            <span class="font-hogwarts text-xs font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}</span>
+                            <span class="text-[11px] font-bold text-amber-300">+${ptsReward} pt</span>
+                        </div>
+                        ${answersHtml}
+                        ${isAdmin && !qData.evaluated ? `
+                            <div class="grid grid-cols-2 gap-2 mt-2.5">
+                                <button type="button" onclick="setDraftHouseDecision('${h.id}', 'correct')"
+                                    class="min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold border transition ${decision === 'correct' ? 'bg-emerald-500 text-slate-950 border-emerald-300' : 'bg-slate-900 text-emerald-300 border-emerald-500/30'}">
+                                    ✓ ${currentLang === 'en' ? 'Correct' : 'Corretta'} (+${ptsReward} pt)
+                                </button>
+                                <button type="button" onclick="setDraftHouseDecision('${h.id}', 'wrong')"
+                                    class="min-h-[38px] py-2 px-2 rounded-xl text-xs font-bold border transition ${decision === 'wrong' ? 'bg-rose-500 text-white border-rose-300' : 'bg-slate-900 text-rose-300 border-rose-500/30'}">
+                                    ✕ ${currentLang === 'en' ? 'Wrong' : 'Errata'} (0 pt)
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="mt-2 text-xs font-bold ${decision === 'correct' ? 'text-emerald-300' : 'text-slate-400'}">
+                                ${qData.evaluated ? (decision === 'correct' ? `✓ ${currentLang === 'en' ? 'Correct' : 'Corretta'} (+${ptsReward} pt)` : `✕ ${currentLang === 'en' ? 'No points' : '0 pt'}`) : ''}
+                            </div>
+                        `}
+                    </div>
+                `;
+            });
+
+            if (isAdmin) {
+                if (!qData.evaluated) {
+                    html += `
+                        <button type="button" onclick="confirmDailyQuestionPoints()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-[0.98] transition">
+                            <i class="fa-solid fa-check-double mr-1"></i> ${currentLang === 'en' ? 'Confirm Answers & Add Points' : 'Conferma Risposte e Assegna Punti'}
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button type="button" onclick="reopenDailyQuestion()" class="w-full min-h-[42px] py-2.5 rounded-xl bg-slate-900 border border-amber-400/40 text-amber-300 font-bold text-xs hover:bg-amber-500/15 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> ${currentLang === 'en' ? 'Reopen / Edit Answers' : 'Modifica / Riapri Valutazione'}
+                        </button>
+                    `;
+                }
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function confirmDailyQuestionPoints() {
+            if (!session.isAdmin) return;
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData || qData.evaluated) return;
+
+            const finalDecisions = {};
             if (!roomState.logs) roomState.logs = [];
 
-            Object.entries(qData.answers).forEach(([pid, ans]) => {
-                const p = roomState.players[pid];
-                if (!p) return;
-                if (draftHouseDecisions[pid] === 'correct') {
-                    ans.awarded = true;
+            Object.values(HOUSES).forEach(h => {
+                const status = draftHouseDecisions[h.id] || 'wrong';
+                finalDecisions[h.id] = status;
+                if (status === 'correct') {
+                    const pts = h.id === 'ravenclaw' ? 20 : 10;
                     roomState.logs.unshift({
-                        id: 'dq_' + pid + '_' + Date.now(),
+                        id: 'q_' + Date.now() + '_' + h.id,
                         day: currentDay,
-                        type: 'bonus',
-                        house: p.house,
-                        playerId: pid,
-                        points: 20,
-                        description: `${p.name}: Domanda del Giorno (+20)`,
+                        type: 'question',
+                        house: h.id,
+                        playerId: null,
+                        points: pts,
+                        description: `${currentLang === 'en' ? 'Question of the Day' : 'Domanda del Giorno'} (${h.name[currentLang]})`,
                         timestamp: Date.now()
                     });
                 }
             });
 
+            qData.decisions = finalDecisions;
             qData.evaluated = true;
+            draftHouseDecisions = {};
+
             await persistRoomState();
             renderAll();
-            showToast(currentLang === 'en' ? 'Answers evaluated!' : 'Risposte valutate e punti assegnati!');
+            showToast(currentLang === 'en' ? "Points added to House Hourglasses!" : "Punti aggiunti alle Clessidre delle Casate!");
         }
 
-        function renderPlayerSelects() {
-            if (!roomState || !session) return;
-            const players = Object.values(roomState.players || {});
-            const optionsHtml = players.map(p => {
-                const h = HOUSES[p.house] || HOUSES.gryffindor;
-                const sel = p.id === session.playerId ? 'selected' : '';
-                return `<option value="${p.id}" ${sel}>${h.emoji} ${p.name}</option>`;
+        async function reopenDailyQuestion() {
+            if (!session.isAdmin) return;
+            const qData = roomState.dailyQuestions && roomState.dailyQuestions[currentDay];
+            if (!qData) return;
+
+            roomState.logs = (roomState.logs || []).filter(l => !(l.type === 'question' && Number(l.day) === Number(currentDay)));
+            draftHouseDecisions = { ...(qData.decisions || {}) };
+            qData.evaluated = false;
+
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? "Evaluation reopened!" : "Valutazione riaperta e punti stornati!");
+        }
+
+        /* =========================================================
+           9. ASSEGNAZIONE BONUS / MALUS / LEZIONI (PULSANTI SINGOLI)
+        ========================================================= */
+        function populateAssignSelects() {
+            if (!roomState) return;
+            const players = Object.values(roomState.players);
+            const playerOpts = players.map(p => {
+                const h = HOUSES[p.house];
+                return `<option value="${p.id}">${h ? h.emoji : ''} ${p.name} (${h ? h.name[currentLang] : ''})</option>`;
             }).join('');
 
-            const bonusSel = document.getElementById('bonus-player-select');
-            const malusSel = document.getElementById('malus-player-select');
-            if (bonusSel) {
-                const prev = bonusSel.value;
-                bonusSel.innerHTML = optionsHtml;
-                if (prev && roomState.players[prev]) bonusSel.value = prev;
+            const bPlayer = document.getElementById('bonus-player-select');
+            const mPlayer = document.getElementById('malus-player-select');
+            const prevBPlayer = bPlayer?.value;
+            const prevMPlayer = mPlayer?.value;
+            const defaultPlayerId = (session && session.playerId && roomState.players[session.playerId]) ? session.playerId : '';
+            if (bPlayer) {
+                bPlayer.innerHTML = playerOpts;
+                if (prevBPlayer && roomState.players[prevBPlayer]) {
+                    bPlayer.value = prevBPlayer;
+                } else if (defaultPlayerId) {
+                    bPlayer.value = defaultPlayerId;
+                }
             }
-            if (malusSel) {
-                const prev = malusSel.value;
-                malusSel.innerHTML = optionsHtml;
-                if (prev && roomState.players[prev]) malusSel.value = prev;
+            if (mPlayer) {
+                mPlayer.innerHTML = playerOpts;
+                if (prevMPlayer && roomState.players[prevMPlayer]) {
+                    mPlayer.value = prevMPlayer;
+                } else if (defaultPlayerId) {
+                    mPlayer.value = defaultPlayerId;
+                }
             }
+
+            renderBonusButtons();
+            renderMalusButtons();
+            renderLessonButtons();
+            updateBonusPreview();
+            updateMalusPreview();
         }
 
         function renderBonusButtons() {
@@ -1682,10 +1916,10 @@
                     <button type="button" onclick="selectBonusItem('${b.id}')"
                         class="min-h-[46px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400 text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-emerald-500/40'}">
                         <span class="text-xs font-semibold leading-snug">${b.label[currentLang] || b.label.it}</span>
-                        <span class="flex items-center gap-1.5 shrink-0">
-                            ${hObj ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 border ${hObj.borderClass} ${hObj.textClass}">${hObj.emoji} x2</span>` : ''}
-                            <span class="font-hogwarts text-xs font-extrabold ${isSel ? 'text-emerald-300' : 'text-emerald-400'}">+${b.pts}</span>
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${hObj ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${hObj.bgSoft} border ${hObj.borderClass} ${hObj.textClass}">${hObj.emoji} x2</span>` : ''}
+                            <span class="font-hogwarts text-xs font-extrabold ${isSel ? 'text-emerald-300' : 'text-amber-300'}">+${b.pts}</span>
+                        </div>
                     </button>
                 `;
             }).join('');
@@ -1695,63 +1929,6 @@
             selectedBonusId = id;
             renderBonusButtons();
             updateBonusPreview();
-        }
-
-        function updateBonusPreview() {
-            const preview = document.getElementById('bonus-preview-text');
-            const playerSelect = document.getElementById('bonus-player-select');
-            if (!preview || !playerSelect || !roomState) return;
-            const player = roomState.players[playerSelect.value];
-            const bonus = getActiveBonusItems().find(b => b.id === selectedBonusId);
-            if (!player || !bonus) {
-                preview.textContent = '';
-                return;
-            }
-            const isHouse2x = bonus.house2x && bonus.house2x === player.house;
-            const isPrefect = roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id;
-            let mult = 1;
-            const badges = [];
-            if (isHouse2x) {
-                mult *= 2;
-                badges.push(`${(HOUSES[player.house] || HOUSES.gryffindor).emoji} x2`);
-            }
-            if (isPrefect) {
-                mult *= 2;
-                badges.push('🛡️ Prefetto x2');
-            }
-            const totalPts = bonus.pts * mult;
-            preview.textContent = `+${totalPts} pt → ${player.name}${badges.length ? ` (${badges.join(' • ')})` : ''}`;
-        }
-
-        async function assignBonus() {
-            if (!roomState) return;
-            const playerId = document.getElementById('bonus-player-select').value;
-            const player = roomState.players[playerId];
-            const bonus = getActiveBonusItems().find(b => b.id === selectedBonusId);
-            if (!player || !bonus) return;
-
-            const isHouse2x = bonus.house2x && bonus.house2x === player.house;
-            const isPrefect = roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id;
-            let mult = 1;
-            if (isHouse2x) mult *= 2;
-            if (isPrefect) mult *= 2;
-            const finalPts = bonus.pts * mult;
-
-            if (!roomState.logs) roomState.logs = [];
-            roomState.logs.unshift({
-                id: 'b_' + Date.now(),
-                day: currentDay,
-                type: 'bonus',
-                house: player.house,
-                playerId: player.id,
-                points: finalPts,
-                description: `${player.name}: ${bonus.label[currentLang] || bonus.label.it}${mult > 1 ? ` (x${mult})` : ''}`,
-                timestamp: Date.now()
-            });
-
-            await persistRoomState();
-            renderAll();
-            showToast(`+${finalPts} pt a ${player.name}!`);
         }
 
         function renderMalusButtons() {
@@ -1779,32 +1956,110 @@
             updateMalusPreview();
         }
 
-        function updateMalusPreview() {
-            const preview = document.getElementById('malus-preview-text');
-            const playerSelect = document.getElementById('malus-player-select');
-            if (!preview || !playerSelect || !roomState) return;
-            const player = roomState.players[playerSelect.value];
-            const malus = getActiveMalusItems().find(m => m.id === selectedMalusId);
-            if (!player || !malus) {
-                preview.textContent = '';
-                return;
+        function renderLessonButtons() {
+            const subGrid = document.getElementById('lesson-subjects-grid');
+            if (subGrid) {
+                subGrid.innerHTML = LESSON_SUBJECTS.map(s => {
+                    const isSel = selectedLessonSubjectId === s.id;
+                    return `
+                        <button type="button" onclick="selectLessonSubject('${s.id}')"
+                            class="min-h-[44px] w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${isSel ? 'bg-sky-500/20 border-sky-400 ring-1 ring-sky-400 text-white font-bold' : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-sky-500/40'}">
+                            <span class="text-xs leading-snug">${s.name[currentLang]}</span>
+                            ${isSel ? '<i class="fa-solid fa-wand-sparkles text-sky-300 text-xs shrink-0"></i>' : ''}
+                        </button>
+                    `;
+                }).join('');
             }
-            const isPrefect = roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id;
-            const mult = isPrefect ? 2 : 1;
-            const totalPts = malus.pts * mult;
-            preview.textContent = `${totalPts} pt → ${player.name}${isPrefect ? ' (🛡️ Prefetto x2)' : ''}`;
+
+            const houseGrid = document.getElementById('lesson-houses-grid');
+            if (houseGrid) {
+                houseGrid.innerHTML = Object.values(HOUSES).map(h => {
+                    const isSel = selectedLessonHouseId === h.id;
+                    return `
+                        <button type="button" onclick="selectLessonHouse('${h.id}')"
+                            class="min-h-[46px] flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${isSel ? `${h.bgSoft} ${h.borderClass} ring-2 ring-amber-400 text-white` : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-amber-500/40'}">
+                            <span class="text-base">${h.emoji}</span>
+                            <span class="font-hogwarts text-xs font-bold">${h.name[currentLang]}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
         }
 
-        async function assignMalus() {
-            if (!roomState) return;
-            const playerId = document.getElementById('malus-player-select').value;
-            const player = roomState.players[playerId];
-            const malus = getActiveMalusItems().find(m => m.id === selectedMalusId);
-            if (!player || !malus) return;
+        function selectLessonSubject(id) {
+            selectedLessonSubjectId = id;
+            renderLessonButtons();
+        }
 
-            const isPrefect = roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id;
-            const mult = isPrefect ? 2 : 1;
-            const finalPts = malus.pts * mult;
+        function selectLessonHouse(houseId) {
+            selectedLessonHouseId = houseId;
+            renderLessonButtons();
+        }
+
+        function updateBonusPreview() {
+            if (!roomState) return;
+            const pid = document.getElementById('bonus-player-select')?.value;
+            const player = roomState.players[pid];
+            const item = getActiveBonusItems().find(b => b.id === selectedBonusId);
+            if (!player || !item) return;
+
+            let mult = 1;
+            const reasons = [];
+            if (item.house2x && item.house2x === player.house) {
+                mult *= 2;
+                reasons.push(`${HOUSES[player.house].emoji} x2`);
+            }
+            const prefectId = roomState.prefectsByDay && roomState.prefectsByDay[currentDay];
+            if (prefectId === player.id) {
+                mult *= 2;
+                reasons.push('🛡️ Prefetto x2');
+            }
+
+            const total = item.pts * mult;
+            const el = document.getElementById('bonus-calculated-pts');
+            if (el) el.textContent = `+${total} pt ${reasons.length ? `(${reasons.join(' • ')})` : ''}`;
+        }
+
+        function updateMalusPreview() {
+            const item = getActiveMalusItems().find(m => m.id === selectedMalusId);
+            const el = document.getElementById('malus-calculated-pts');
+            if (el && item) el.textContent = `${item.pts} pt`;
+        }
+
+        async function submitBonus() {
+            const pid = document.getElementById('bonus-player-select').value;
+            const player = roomState.players[pid];
+            const item = getActiveBonusItems().find(b => b.id === selectedBonusId);
+            if (!player || !item) return;
+
+            let mult = 1;
+            if (item.house2x && item.house2x === player.house) mult *= 2;
+            if (roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id) mult *= 2;
+
+            const finalPts = item.pts * mult;
+            if (!roomState.logs) roomState.logs = [];
+            roomState.logs.unshift({
+                id: 'b_' + Date.now(),
+                day: currentDay,
+                type: 'bonus',
+                house: player.house,
+                playerId: player.id,
+                playerName: player.name,
+                points: finalPts,
+                description: `${player.name}: ${item.label[currentLang] || item.label.it}${mult > 1 ? ` (x${mult})` : ''}`,
+                timestamp: Date.now()
+            });
+
+            await persistRoomState();
+            renderAll();
+            showToast(`✨ +${finalPts} pt a ${player.name}!`);
+        }
+
+        async function submitMalus() {
+            const pid = document.getElementById('malus-player-select').value;
+            const player = roomState.players[pid];
+            const item = getActiveMalusItems().find(m => m.id === selectedMalusId);
+            if (!player || !item) return;
 
             if (!roomState.logs) roomState.logs = [];
             roomState.logs.unshift({
@@ -1813,122 +2068,106 @@
                 type: 'malus',
                 house: player.house,
                 playerId: player.id,
-                points: finalPts,
-                description: `${player.name}: ${malus.label[currentLang] || malus.label.it}${mult > 1 ? ` (x${mult})` : ''}`,
+                playerName: player.name,
+                points: item.pts,
+                description: `${player.name}: ${item.label[currentLang] || item.label.it}`,
                 timestamp: Date.now()
             });
 
             await persistRoomState();
             renderAll();
-            showToast(`${finalPts} pt a ${player.name}`);
+            showToast(`⚡ ${item.pts} pt a ${player.name}`);
         }
 
-        function renderLessonButtons() {
-            const subjGrid = document.getElementById('lesson-subjects-grid');
-            const houseGrid = document.getElementById('lesson-houses-grid');
-            const rankGrid = document.getElementById('lesson-ranks-grid');
-            if (!subjGrid || !houseGrid || !rankGrid) return;
-
-            subjGrid.innerHTML = LESSON_SUBJECTS.map(s => {
-                const isSel = selectedLessonSubjectId === s.id;
-                return `<button type="button" onclick="selectLessonSubject('${s.id}')" class="min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold transition ${isSel ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-slate-950/80 border-slate-800 text-slate-300'}">${s.name[currentLang]}</button>`;
-            }).join('');
-
-            houseGrid.innerHTML = Object.values(HOUSES).map(h => {
-                const isSel = selectedLessonHouseId === h.id;
-                return `<button type="button" onclick="selectLessonHouse('${h.id}')" class="min-h-[42px] px-2.5 py-2 rounded-xl border text-xs font-bold transition ${isSel ? `${h.bgSoft} ${h.borderClass} text-white ring-1 ring-amber-400` : 'bg-slate-950/80 border-slate-800 text-slate-300'}">${h.emoji} ${h.name[currentLang]}</button>`;
-            }).join('');
-
-            rankGrid.innerHTML = [1, 2, 3, 4].map(r => {
-                const isSel = selectedLessonRank === r;
-                return `<button type="button" onclick="selectLessonRank(${r})" class="min-h-[44px] py-2 rounded-xl border text-xs font-bold transition ${isSel ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950/80 border-slate-800 text-slate-300'}">${r}°<br><span class="text-[10px]">+${RANK_POINTS[r]}</span></button>`;
-            }).join('');
+        function selectLessonRank(rank) {
+            selectedLessonRank = rank;
+            document.querySelectorAll('.rank-btn').forEach(btn => {
+                const r = Number(btn.getAttribute('data-rank'));
+                if (r === rank) {
+                    btn.className = "rank-btn min-h-[44px] py-2.5 rounded-xl border border-amber-400 bg-amber-500/25 text-amber-200 text-xs font-bold";
+                } else {
+                    btn.className = "rank-btn min-h-[44px] py-2.5 rounded-xl border border-slate-700 bg-slate-950/80 text-slate-300 text-xs font-bold";
+                }
+            });
         }
 
-        function selectLessonSubject(id) { selectedLessonSubjectId = id; renderLessonButtons(); }
-        function selectLessonHouse(id) { selectedLessonHouseId = id; renderLessonButtons(); }
-        function selectLessonRank(r) { selectedLessonRank = r; renderLessonButtons(); }
+        async function submitLessonResult() {
+            const sub = LESSON_SUBJECTS.find(s => s.id === selectedLessonSubjectId);
+            const house = HOUSES[selectedLessonHouseId];
+            if (!sub || !house) return;
 
-        async function assignLesson() {
-            if (!session || !session.isAdmin || !roomState) return;
-            const subj = LESSON_SUBJECTS.find(s => s.id === selectedLessonSubjectId) || LESSON_SUBJECTS[0];
-            const house = HOUSES[selectedLessonHouseId] || HOUSES.gryffindor;
-            const pts = RANK_POINTS[selectedLessonRank] || 0;
-
+            const pts = RANK_POINTS[selectedLessonRank] || 5;
             if (!roomState.logs) roomState.logs = [];
             roomState.logs.unshift({
                 id: 'l_' + Date.now(),
                 day: currentDay,
                 type: 'lesson',
-                house: house.id,
+                house: selectedLessonHouseId,
                 playerId: null,
                 points: pts,
-                description: `${subj.name[currentLang]}: ${selectedLessonRank}° (${house.name[currentLang]})`,
+                description: `${house.name[currentLang]} (${selectedLessonRank}°) — ${sub.name[currentLang]}`,
                 timestamp: Date.now()
             });
 
             await persistRoomState();
             renderAll();
-            showToast(`+${pts} pt a ${house.name[currentLang]} (${subj.name[currentLang]})!`);
+            showToast(`📚 +${pts} pt a ${house.name[currentLang]}!`);
         }
 
+        /* =========================================================
+           10. CLASSIFICA, REGISTRO, RIEPILOGO FINALE & REGOLAMENTO
+        ========================================================= */
         function renderLeaderboard() {
-            const list = document.getElementById('students-leaderboard-list');
-            if (!list || !roomState) return;
             const { playerTotals } = computeScores();
-            const players = Object.values(roomState.players || {})
+            const list = document.getElementById('students-leaderboard-list');
+            const sorted = Object.values(roomState.players)
                 .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
                 .sort((a, b) => b.pts - a.pts);
 
-            if (!players.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">Nessuno studente ancora presente.</p>`;
-                return;
-            }
-
-            list.innerHTML = players.map((p, i) => {
+            list.innerHTML = sorted.map((p, idx) => {
                 const h = HOUSES[p.house] || HOUSES.gryffindor;
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
                 return `
-                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/85 border ${h.borderClass}">
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/80 border ${h.borderClass}">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="font-hogwarts text-sm font-black text-amber-300 w-6 text-center">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}°`}</span>
-                            <span class="text-lg">${h.emoji}</span>
+                            <span class="font-hogwarts text-xs font-extrabold text-amber-300 w-6 text-center">${medal}</span>
+                            <span class="text-base">${h.emoji}</span>
                             <div class="min-w-0">
-                                <div class="font-hogwarts text-xs font-bold text-white truncate">${p.name}</div>
-                                <div class="text-[10px] ${h.textClass}">${h.name[currentLang]}</div>
+                                <div class="text-xs font-bold text-white truncate">${p.name}</div>
+                                <div class="text-[11px] ${h.textClass}">${h.name[currentLang]}</div>
                             </div>
                         </div>
-                        <span class="font-hogwarts text-sm font-black text-white shrink-0">${p.pts} pt</span>
+                        <span class="font-hogwarts text-sm font-black text-amber-300 shrink-0">${p.pts} pt</span>
                     </div>
                 `;
             }).join('');
         }
 
         function renderActivityLog() {
-            const list = document.getElementById('activity-log-list');
-            if (!list || !roomState) return;
             const logs = roomState.logs || [];
+            document.getElementById('log-count-badge').textContent = `${logs.length} ${currentLang === 'en' ? 'entries' : 'movimenti'}`;
+            const list = document.getElementById('activity-log-list');
 
             if (!logs.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-4">Nessuna azione ancora registrata nella Pergamena.</p>`;
+                list.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-6">${currentLang === 'en' ? 'No points recorded yet.' : 'Nessun punto ancora registrato sulla pergamena.'}</p>`;
                 return;
             }
 
             list.innerHTML = logs.map(entry => {
                 const h = HOUSES[entry.house] || HOUSES.gryffindor;
-                const isPos = Number(entry.points) >= 0;
+                const pos = entry.points >= 0;
                 return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/85 border border-slate-800">
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-slate-100 leading-snug">${h.emoji} ${entry.description}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${currentLang === 'en' ? 'Day' : 'Giorno'} ${entry.day || 1}</div>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-sm shrink-0">${h.emoji}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs text-slate-100 font-medium truncate">${entry.description}</div>
+                                <div class="text-[10px] text-slate-400">${currentLang === 'en' ? 'Day' : 'Giorno'} ${entry.day || 1} • ${h.name[currentLang]}</div>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="font-hogwarts text-xs font-black ${isPos ? 'text-emerald-300' : 'text-rose-400'}">${isPos ? '+' : ''}${entry.points}</span>
-                            ${session && session.isAdmin ? `
-                                <button type="button" onclick="deleteLogEntry('${entry.id}')" class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/30 flex items-center justify-center" title="Elimina">
-                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
-                                </button>
-                            ` : ''}
+                            <span class="font-hogwarts text-xs font-black ${pos ? 'text-emerald-300' : 'text-rose-400'}">${pos ? '+' : ''}${entry.points} pt</span>
+                            ${session.isAdmin ? `<button type="button" onclick="deleteLogEntry('${entry.id}')" class="text-slate-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can text-[11px]"></i></button>` : ''}
                         </div>
                     </div>
                 `;
@@ -1936,308 +2175,50 @@
         }
 
         async function deleteLogEntry(id) {
-            if (!session || !session.isAdmin || !roomState) return;
+            if (!session.isAdmin) return;
             roomState.logs = (roomState.logs || []).filter(l => l.id !== id);
             await persistRoomState();
             renderAll();
-            showToast(currentLang === 'en' ? 'Entry removed!' : 'Voce rimossa dal Registro!');
-        }
-
-        let wrappedSlideIndex = 0;
-        let wrappedSlidesData = [];
-
-        function computeWrappedStats() {
-            const { houseTotals, playerTotals } = computeScores();
-            const logs = roomState.logs || [];
-            const players = Object.values(roomState.players || {});
-            const isEn = currentLang === 'en';
-
-            // 1. Giocatore con più punti
-            const sortedPlayers = players
-                .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
-                .sort((a, b) => b.pts - a.pts);
-            const topPlayer = sortedPlayers[0] || null;
-
-            // 2. Giorno con più punti totali
-            const dayTotals = {};
-            logs.forEach(l => {
-                const d = Number(l.day) || 1;
-                dayTotals[d] = (dayTotals[d] || 0) + (Number(l.points) || 0);
-            });
-            const sortedDays = Object.entries(dayTotals).sort((a, b) => b[1] - a[1]);
-            const bestDay = sortedDays.length ? { day: sortedDays[0][0], pts: sortedDays[0][1] } : null;
-
-            // 3. Giocatore che ha sfruttato meglio il vantaggio del Prefetto
-            const prefectTotals = {};
-            Object.entries(roomState.prefectsByDay || {}).forEach(([dayKey, pid]) => {
-                if (!pid) return;
-                const d = Number(dayKey);
-                const dayPts = logs
-                    .filter(l => Number(l.day) === d && l.playerId === pid && l.type === 'bonus')
-                    .reduce((acc, l) => acc + (Number(l.points) || 0), 0);
-                prefectTotals[pid] = (prefectTotals[pid] || 0) + dayPts;
-            });
-            const sortedPrefects = Object.entries(prefectTotals)
-                .map(([pid, pts]) => ({ player: roomState.players[pid], pts }))
-                .filter(x => x.player)
-                .sort((a, b) => b.pts - a.pts);
-            const bestPrefect = sortedPrefects[0] || null;
-
-            // Helper per estrarre il nome pulito del bonus dal log
-            const extractBonusName = (desc) => {
-                if (!desc) return isEn ? 'Bonus' : 'Bonus';
-                const withoutPlayer = desc.includes(': ') ? desc.split(': ').slice(1).join(': ') : desc;
-                return withoutPlayer.replace(/\s*\(x\d+\)\s*$/i, '').trim();
-            };
-
-            // 4. Bonus fatto di più in assoluto
-            const bonusCounts = {};
-            const houseBonusCounts = { gryffindor: {}, slytherin: {}, hufflepuff: {}, ravenclaw: {} };
-            logs.filter(l => l.type === 'bonus').forEach(l => {
-                const name = extractBonusName(l.description);
-                bonusCounts[name] = (bonusCounts[name] || 0) + 1;
-                if (l.house && houseBonusCounts[l.house]) {
-                    houseBonusCounts[l.house][name] = (houseBonusCounts[l.house][name] || 0) + 1;
-                }
-            });
-            const sortedGlobalBonuses = Object.entries(bonusCounts).sort((a, b) => b[1] - a[1]);
-            const topBonus = sortedGlobalBonuses.length ? { name: sortedGlobalBonuses[0][0], count: sortedGlobalBonuses[0][1] } : null;
-
-            // 5. Classifica Casate solo punti Lezioni
-            const lessonTotals = { gryffindor: 0, slytherin: 0, hufflepuff: 0, ravenclaw: 0 };
-            logs.filter(l => l.type === 'lesson').forEach(l => {
-                if (l.house && lessonTotals.hasOwnProperty(l.house)) {
-                    lessonTotals[l.house] += Number(l.points) || 0;
-                }
-            });
-            const sortedLessonHouses = Object.values(HOUSES)
-                .map(h => ({ ...h, pts: lessonTotals[h.id] || 0 }))
-                .sort((a, b) => b.pts - a.pts);
-
-            // 6. Bonus più realizzato da ogni casata
-            const topBonusByHouse = Object.values(HOUSES).map(h => {
-                const entries = Object.entries(houseBonusCounts[h.id] || {}).sort((a, b) => b[1] - a[1]);
-                return {
-                    house: h,
-                    name: entries.length ? entries[0][0] : null,
-                    count: entries.length ? entries[0][1] : 0
-                };
-            });
-
-            // 7. Classifica finale Casate (punti totali)
-            const sortedHousesFinal = Object.values(HOUSES)
-                .map(h => ({ ...h, pts: houseTotals[h.id] || 0 }))
-                .sort((a, b) => b.pts - a.pts);
-
-            return {
-                topPlayer,
-                sortedPlayers,
-                bestDay,
-                bestPrefect,
-                topBonus,
-                sortedLessonHouses,
-                topBonusByHouse,
-                sortedHousesFinal
-            };
-        }
-
-        function buildWrappedSlides() {
-            const s = computeWrappedStats();
-            const isEn = currentLang === 'en';
-            const topHouse = s.topPlayer ? (HOUSES[s.topPlayer.house] || HOUSES.gryffindor) : HOUSES.gryffindor;
-            const winner = s.sortedHousesFinal[0];
-
-            return [
-                // Slide 1: Miglior Giocatore
-                {
-                    eyebrow: isEn ? '✦ Top Student ✦' : '✦ Miglior Studente ✦',
-                    html: `
-                        <div class="text-center space-y-3">
-                            <div class="text-5xl animate-float">🧙‍♂️</div>
-                            <div class="font-hogwarts text-xs uppercase tracking-widest text-amber-300">${isEn ? 'Highest Scoring Wizard' : 'Il Mago con più punti'}</div>
-                            ${s.topPlayer ? `
-                                <div class="p-4 rounded-2xl bg-slate-950/85 border ${topHouse.borderClass} gold-glow">
-                                    <div class="text-3xl mb-1">${topHouse.emoji}</div>
-                                    <div class="font-hogwarts text-2xl font-black text-white">${s.topPlayer.name}</div>
-                                    <div class="text-xs font-bold ${topHouse.textClass} mt-0.5">${topHouse.name[currentLang]}</div>
-                                    <div class="font-hogwarts text-3xl font-black gold-shimmer-text mt-2">${s.topPlayer.pts} pt</div>
-                                </div>
-                            ` : `<p class="text-xs text-slate-400 italic">${isEn ? 'No points yet.' : 'Nessun punto ancora registrato.'}</p>`}
-                        </div>
-                    `
-                },
-                // Slide 2: Giorno Record
-                {
-                    eyebrow: isEn ? '✦ Peak Day ✦' : '✦ Giorno Record ✦',
-                    html: `
-                        <div class="text-center space-y-3">
-                            <div class="text-5xl animate-float">📅</div>
-                            <div class="font-hogwarts text-xs uppercase tracking-widest text-amber-300">${isEn ? 'Most Magical Day' : 'Il giorno con più punti totali'}</div>
-                            ${s.bestDay ? `
-                                <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-sky-900/30 border border-amber-400/50">
-                                    <div class="font-hogwarts text-3xl font-black text-amber-200">${isEn ? 'Day' : 'Giorno'} ${s.bestDay.day}</div>
-                                    <div class="font-hogwarts text-2xl font-black text-emerald-300 mt-2">${s.bestDay.pts >= 0 ? '+' : ''}${s.bestDay.pts} pt</div>
-                                    <p class="text-xs text-slate-300 mt-2">${isEn ? 'The House Hourglasses never worked this hard!' : 'Le Clessidre non hanno mai brillato così tanto!'}</p>
-                                </div>
-                            ` : `<p class="text-xs text-slate-400 italic">${isEn ? 'No activity recorded yet.' : 'Nessuna giornata ancora registrata.'}</p>`}
-                        </div>
-                    `
-                },
-                // Slide 3: Miglior Prefetto
-                {
-                    eyebrow: isEn ? '✦ Best Prefect ✦' : '✦ Miglior Prefetto ✦',
-                    html: `
-                        <div class="text-center space-y-3">
-                            <div class="text-5xl animate-float">🛡️</div>
-                            <div class="font-hogwarts text-xs uppercase tracking-widest text-amber-300">${isEn ? 'Best use of Prefect x2' : 'Chi ha sfruttato meglio il Prefetto'}</div>
-                            ${s.bestPrefect ? `
-                                <div class="p-4 rounded-2xl bg-slate-950/85 border border-amber-400/50">
-                                    <div class="text-3xl mb-1">${(HOUSES[s.bestPrefect.player.house] || HOUSES.gryffindor).emoji}</div>
-                                    <div class="font-hogwarts text-2xl font-black text-white">${s.bestPrefect.player.name}</div>
-                                    <div class="font-hogwarts text-2xl font-black text-amber-300 mt-2">+${s.bestPrefect.pts} pt</div>
-                                    <p class="text-xs text-slate-300 mt-1">${isEn ? 'Earned in bonus points while Prefect!' : 'Conquistati con i Bonus nel suo giorno da Prefetto!'}</p>
-                                </div>
-                            ` : `<p class="text-xs text-slate-400 italic">${isEn ? 'No Prefect bonuses recorded yet.' : 'Nessun Prefetto ha ancora raccolto bonus in questa competizione.'}</p>`}
-                        </div>
-                    `
-                },
-                // Slide 4: Bonus più fatto
-                {
-                    eyebrow: isEn ? '✦ Top Deed ✦' : '✦ Bonus più realizzato ✦',
-                    html: `
-                        <div class="text-center space-y-3">
-                            <div class="text-5xl animate-float">✨</div>
-                            <div class="font-hogwarts text-xs uppercase tracking-widest text-amber-300">${isEn ? 'Most Popular Bonus' : 'Il bonus più ripetuto del torneo'}</div>
-                            ${s.topBonus ? `
-                                <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-slate-950/90 to-teal-900/25 border border-emerald-400/50">
-                                    <div class="font-hogwarts text-lg font-extrabold text-white leading-snug">“${s.topBonus.name}”</div>
-                                    <div class="font-hogwarts text-3xl font-black text-emerald-300 mt-3">${s.topBonus.count}x</div>
-                                    <p class="text-xs text-slate-300 mt-1">${isEn ? 'times completed at Hogwarts!' : 'volte completato durante le feste!'}</p>
-                                </div>
-                            ` : `<p class="text-xs text-slate-400 italic">${isEn ? 'No bonuses recorded yet.' : 'Nessun bonus ancora registrato.'}</p>`}
-                        </div>
-                    `
-                },
-                // Slide 5: Classifica Casate solo Lezioni
-                {
-                    eyebrow: isEn ? '✦ Lessons Ranking ✦' : '✦ Solo Punti Lezioni ✦',
-                    html: `
-                        <div class="space-y-3">
-                            <div class="text-center">
-                                <div class="text-4xl mb-1">📚</div>
-                                <div class="font-hogwarts text-xs uppercase tracking-widest text-sky-300">${isEn ? 'House Standings (Lessons Only)' : 'Classifica Casate: Solo Lezioni'}</div>
-                            </div>
-                            <div class="space-y-2">
-                                ${s.sortedLessonHouses.map((h, i) => `
-                                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-950/85 border ${h.borderClass}">
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="font-hogwarts text-sm font-black text-amber-300 w-5">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '4°'}</span>
-                                            <span class="text-lg">${h.emoji}</span>
-                                            <span class="font-hogwarts text-xs font-bold ${h.textClass}">${h.name[currentLang]}</span>
-                                        </div>
-                                        <span class="font-hogwarts text-sm font-black text-white">${h.pts} pt</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `
-                },
-                // Slide 6: Bonus più realizzato da ogni Casata
-                {
-                    eyebrow: isEn ? '✦ House Signature Move ✦' : '✦ Specialità delle Casate ✦',
-                    html: `
-                        <div class="space-y-3">
-                            <div class="text-center">
-                                <div class="text-4xl mb-1">🎯</div>
-                                <div class="font-hogwarts text-xs uppercase tracking-widest text-amber-300">${isEn ? 'Top Bonus by House' : 'Il bonus più fatto da ogni Casata'}</div>
-                            </div>
-                            <div class="space-y-2">
-                                ${s.topBonusByHouse.map(item => `
-                                    <div class="p-2.5 rounded-2xl bg-slate-950/85 border ${item.house.borderClass}">
-                                        <div class="flex items-center justify-between">
-                                            <span class="font-hogwarts text-xs font-bold ${item.house.textClass}">${item.house.emoji} ${item.house.name[currentLang]}</span>
-                                            ${item.count ? `<span class="text-[11px] font-black text-amber-300">${item.count}x</span>` : ''}
-                                        </div>
-                                        <div class="text-xs text-slate-200 mt-1">${item.name ? item.name : `<span class="text-slate-500 italic">${isEn ? 'No bonus yet' : 'Nessun bonus ancora'}</span>`}</div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `
-                },
-                // Slide 7: Classifica Finale Casate (Punti Totali)
-                {
-                    eyebrow: isEn ? '✦ Final House Cup ✦' : '✦ Classifica Finale ✦',
-                    html: `
-                        <div class="space-y-3 text-center">
-                            <div class="bg-gradient-to-br from-amber-500/25 via-slate-950/90 to-yellow-700/25 rounded-2xl p-4 border-2 border-amber-400/60 gold-glow">
-                                <div class="text-xs font-hogwarts font-bold text-amber-300 uppercase tracking-widest mb-1">👑 ${isEn ? 'House Cup Winner' : 'Casata Vincitrice'} 👑</div>
-                                <div class="text-4xl my-1">${winner.emoji}</div>
-                                <div class="font-hogwarts text-2xl font-black ${winner.textClass}">${winner.name[currentLang]}</div>
-                                <div class="font-hogwarts text-lg font-black gold-shimmer-text mt-0.5">${winner.pts} pt</div>
-                            </div>
-                            <div class="space-y-1.5 text-left">
-                                ${s.sortedHousesFinal.map((h, i) => `
-                                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/85 border ${h.borderClass}">
-                                        <span class="text-xs font-bold ${h.textClass}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '4°'} ${h.emoji} ${h.name[currentLang]}</span>
-                                        <span class="font-hogwarts text-xs font-black text-white">${h.pts} pt</span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `
-                }
-            ];
-        }
-
-        function renderWrappedSlide() {
-            if (!wrappedSlidesData.length) return;
-            const slide = wrappedSlidesData[wrappedSlideIndex];
-            const isEn = currentLang === 'en';
-
-            document.getElementById('wrapped-progress-bars').innerHTML = wrappedSlidesData.map((_, i) => `
-                <button type="button" onclick="goToWrappedSlide(${i})" class="h-1.5 flex-1 rounded-full transition-all ${i <= wrappedSlideIndex ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-slate-800'}"></button>
-            `).join('');
-
-            document.getElementById('wrapped-slide-eyebrow').textContent = slide.eyebrow;
-            document.getElementById('wrapped-slide-content').innerHTML = slide.html;
-
-            const prevBtn = document.getElementById('wrapped-prev-btn');
-            const prevLabel = document.getElementById('wrapped-prev-label');
-            const nextLabel = document.getElementById('wrapped-next-label');
-
-            prevBtn.classList.toggle('invisible', wrappedSlideIndex === 0);
-            prevLabel.textContent = isEn ? 'Back' : 'Indietro';
-            nextLabel.textContent = wrappedSlideIndex === wrappedSlidesData.length - 1
-                ? (isEn ? 'Close Summary' : 'Chiudi Riepilogo')
-                : (isEn ? 'Next' : 'Avanti');
-        }
-
-        function goToWrappedSlide(idx) {
-            wrappedSlideIndex = idx;
-            renderWrappedSlide();
-        }
-
-        function prevWrappedSlide() {
-            if (wrappedSlideIndex > 0) {
-                wrappedSlideIndex--;
-                renderWrappedSlide();
-            }
-        }
-
-        function nextWrappedSlide() {
-            if (wrappedSlideIndex < wrappedSlidesData.length - 1) {
-                wrappedSlideIndex++;
-                renderWrappedSlide();
-            } else {
-                closeSummaryModal();
-            }
         }
 
         function openSummaryModal() {
-            wrappedSlidesData = buildWrappedSlides();
-            wrappedSlideIndex = 0;
-            renderWrappedSlide();
+            const { houseTotals, playerTotals } = computeScores();
+
+            // 1. Prima i giocatori con più punti
+            const sortedPlayers = Object.values(roomState.players)
+                .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            document.getElementById('summary-players-list').innerHTML = sortedPlayers.map((p, i) => {
+                const h = HOUSES[p.house] || HOUSES.gryffindor;
+                const badge = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                        <span class="text-xs font-bold text-white truncate">${badge} ${h.emoji} ${p.name}</span>
+                        <span class="font-hogwarts text-xs font-black text-amber-300 shrink-0">${p.pts} pt</span>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. Poi la Casata Vincitrice
+            const sortedHouses = Object.values(HOUSES)
+                .map(h => ({ ...h, pts: houseTotals[h.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            const winner = sortedHouses[0];
+            document.getElementById('summary-winning-house').innerHTML = `
+                <div class="text-4xl mb-1">${winner.emoji}</div>
+                <div class="font-hogwarts text-xl font-black ${winner.textClass}">${winner.name[currentLang]}</div>
+                <div class="font-hogwarts text-sm font-extrabold text-amber-200 mt-0.5">${winner.pts} ${currentLang === 'en' ? 'Points' : 'Punti Totali'}</div>
+            `;
+
+            document.getElementById('summary-houses-breakdown').innerHTML = sortedHouses.map(h => `
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/80 border ${h.borderClass} text-xs">
+                    <span class="font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}</span>
+                    <span class="font-hogwarts font-extrabold text-white">${h.pts}</span>
+                </div>
+            `).join('');
+
             document.getElementById('modal-summary').classList.remove('hidden');
         }
 
