@@ -712,37 +712,35 @@
     </nav>
 
     <!-- =========================================================
-         MODALE RIEPILOGO FINALE (PRIMA GIOCATORI, POI CASATA VINCITRICE)
+         MODALE RIEPILOGO FINALE (WRAPPED A PAGINE SINGOLE)
     ========================================================== -->
     <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="parchment-box rounded-3xl max-w-md w-full p-5 border-2 border-amber-400/55 gold-glow space-y-4 my-auto">
-            <div class="text-center">
-                <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">✦ Ceremonia di Chiusura ✦</span>
+        <div class="parchment-box rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-amber-400/55 gold-glow space-y-4 my-auto">
+            <!-- Header Wrapped con Indicatori Pagina (stile Tutorial) -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5" id="wrapped-dots"></div>
+                <button type="button" onclick="closeSummaryModal()" class="w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700 text-slate-300 hover:text-amber-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <div class="text-center pb-1 border-b border-amber-500/20">
+                <span class="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">✦ Hogwarts Wrapped • Chiusura ✦</span>
                 <h2 class="font-hogwarts text-xl font-black gold-shimmer-text mt-1" data-i18n="finalSummaryTitle">Riepilogo Coppa delle Case</h2>
             </div>
 
-            <!-- 1. Prima: Classifica Giocatori -->
-            <div class="bg-slate-950/80 rounded-2xl p-3.5 border border-amber-500/25">
-                <h3 class="font-hogwarts text-xs font-bold text-amber-200 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-graduate text-amber-400"></i>
-                    <span data-i18n="topWizardsTitle">1. Migliori Maghi e Streghe</span>
-                </h3>
-                <div id="summary-players-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
-            </div>
+            <!-- Contenuto Dinamico della Singola Pagina Wrapped -->
+            <div id="wrapped-slide-content" class="min-h-[210px] flex flex-col justify-center space-y-3"></div>
 
-            <!-- 2. Poi: Casata Vincitrice -->
-            <div class="bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-yellow-700/20 rounded-2xl p-4 border border-amber-400/45 text-center">
-                <h3 class="font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
-                    <i class="fa-solid fa-crown text-amber-400 mr-1"></i>
-                    <span data-i18n="winningHouseTitle">2. Casata Vincitrice della Coppa</span>
-                </h3>
-                <div id="summary-winning-house" class="py-1"></div>
-                <div id="summary-houses-breakdown" class="grid grid-cols-2 gap-1.5 mt-3 text-left"></div>
+            <!-- Controlli Navigazione Indietro / Avanti -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
+                <button type="button" id="wrapped-prev-btn" onclick="prevWrappedStep()" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-xs hover:border-amber-400/50 transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> <span id="wrapped-prev-label">Indietro</span>
+                </button>
+                <button type="button" id="wrapped-next-btn" onclick="nextWrappedStep()" class="min-h-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg hover:brightness-110 active:scale-95 transition">
+                    <span id="wrapped-next-label">Avanti</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
             </div>
-
-            <button type="button" onclick="closeSummaryModal()" class="w-full min-h-[46px] py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-hogwarts font-extrabold text-xs shadow-lg">
-                <span data-i18n="closeSummaryBtn">Torna alle Clessidre</span>
-            </button>
         </div>
     </div>
 
@@ -1651,6 +1649,7 @@
             const closedNotice = document.getElementById('hdq-closed-notice');
             const myStatus = document.getElementById('hdq-my-status');
             const input = document.getElementById('hdq-player-answer-input');
+
             const submitBtn = formArea.querySelector('button[type="button"]');
             const myAns = qData.answers && qData.answers[session.playerId];
 
@@ -2036,12 +2035,15 @@
             if (item.house2x && item.house2x === player.house) mult *= 2;
             if (roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id) mult *= 2;
 
+            const usedPrefect = Boolean(roomState.prefectsByDay && roomState.prefectsByDay[currentDay] === player.id);
             const finalPts = item.pts * mult;
             if (!roomState.logs) roomState.logs = [];
             roomState.logs.unshift({
                 id: 'b_' + Date.now(),
                 day: currentDay,
                 type: 'bonus',
+                bonusId: item.id,
+                usedPrefect,
                 house: player.house,
                 playerId: player.id,
                 playerName: player.name,
@@ -2181,44 +2183,290 @@
             renderAll();
         }
 
+        let wrappedStep = 0;
+        let wrappedSlidesData = [];
+
+        function renderWrappedStep() {
+            const total = wrappedSlidesData.length;
+            if (!total) return;
+            const slide = wrappedSlidesData[wrappedStep] || wrappedSlidesData[0];
+
+            const dotsEl = document.getElementById('wrapped-dots');
+            if (dotsEl) {
+                dotsEl.innerHTML = wrappedSlidesData.map((_, idx) => `
+                    <button type="button" onclick="goToWrappedStep(${idx})"
+                        class="h-2 rounded-full transition-all ${idx === wrappedStep ? 'w-6 bg-amber-400' : 'w-2 bg-slate-700 hover:bg-slate-500'}"></button>
+                `).join('');
+            }
+
+            const contentEl = document.getElementById('wrapped-slide-content');
+            if (contentEl) {
+                contentEl.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">${wrappedStep + 1} / ${total}</span>
+                        <span class="text-[11px] text-slate-400 font-semibold">${currentLang === 'en' ? 'House Cup Wrapped' : 'Riepilogo Finale'}</span>
+                    </div>
+                    <div class="${slide.cardClass}">
+                        <h3 class="${slide.titleClass}">
+                            <i class="${slide.iconClass}"></i>
+                            <span>${slide.title}</span>
+                        </h3>
+                        ${slide.html}
+                    </div>
+                `;
+            }
+
+            const prevBtn = document.getElementById('wrapped-prev-btn');
+            const prevLabel = document.getElementById('wrapped-prev-label');
+            const nextLabel = document.getElementById('wrapped-next-label');
+
+            if (prevBtn) prevBtn.classList.toggle('invisible', wrappedStep === 0);
+            if (prevLabel) prevLabel.textContent = currentLang === 'en' ? 'Back' : 'Indietro';
+            if (nextLabel) {
+                nextLabel.textContent = wrappedStep === total - 1
+                    ? (currentLang === 'en' ? 'Close' : 'Chiudi')
+                    : (currentLang === 'en' ? 'Next' : 'Avanti');
+            }
+        }
+
+        function goToWrappedStep(idx) {
+            if (idx >= 0 && idx < wrappedSlidesData.length) {
+                wrappedStep = idx;
+                renderWrappedStep();
+            }
+        }
+
+        function prevWrappedStep() {
+            if (wrappedStep > 0) {
+                wrappedStep--;
+                renderWrappedStep();
+            }
+        }
+
+        function nextWrappedStep() {
+            if (wrappedStep < wrappedSlidesData.length - 1) {
+                wrappedStep++;
+                renderWrappedStep();
+            } else {
+                closeSummaryModal();
+            }
+        }
+
         function openSummaryModal() {
             const { houseTotals, playerTotals } = computeScores();
+            const logs = (roomState && roomState.logs) || [];
+            const playersMap = (roomState && roomState.players) || {};
+            const allBonuses = [...BONUS_ITEMS, ...((roomState && roomState.customBonuses) || [])];
 
-            // 1. Prima i giocatori con più punti
-            const sortedPlayers = Object.values(roomState.players)
+            const resolveBonusLabel = (entry) => {
+                if (entry.bonusId) {
+                    const found = allBonuses.find(b => b.id === entry.bonusId);
+                    if (found) return (found.label && (found.label[currentLang] || found.label.it)) || found.id;
+                }
+                const desc = entry.description || '';
+                const colonIdx = desc.indexOf(':');
+                const rawLabel = colonIdx >= 0 ? desc.slice(colonIdx + 1).trim() : desc;
+                return rawLabel.replace(/\s*\(x\d+\)\s*$/i, '').trim() || 'Bonus';
+            };
+
+            // 1. Giocatore con più punti
+            const sortedPlayers = Object.values(playersMap)
                 .map(p => ({ ...p, pts: playerTotals[p.id] || 0 }))
                 .sort((a, b) => b.pts - a.pts);
 
-            document.getElementById('summary-players-list').innerHTML = sortedPlayers.map((p, i) => {
-                const h = HOUSES[p.house] || HOUSES.gryffindor;
-                const badge = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
-                return `
-                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <span class="text-xs font-bold text-white truncate">${badge} ${h.emoji} ${p.name}</span>
-                        <span class="font-hogwarts text-xs font-black text-amber-300 shrink-0">${p.pts} pt</span>
+            let topPlayerHtml = `<p class="text-xs text-slate-400 italic py-4 text-center">Nessun giocatore registrato.</p>`;
+            if (sortedPlayers.length > 0) {
+                const topP = sortedPlayers[0];
+                const h = HOUSES[topP.house] || HOUSES.gryffindor;
+                topPlayerHtml = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-4xl">👑</div>
+                        <div class="font-hogwarts text-xl font-black text-white">${h.emoji} ${topP.name}</div>
+                        <div class="text-xs font-bold ${h.textClass}">${h.name[currentLang]}</div>
+                        <div class="font-hogwarts text-2xl font-black text-amber-300 pt-1">${topP.pts} pt</div>
                     </div>
                 `;
-            }).join('');
+            }
 
-            // 2. Poi la Casata Vincitrice
-            const sortedHouses = Object.values(HOUSES)
+            // 2. Giorno in cui sono stati fatti più punti totali
+            const dayPtsMap = {};
+            logs.forEach(entry => {
+                const d = Number(entry.day) || 1;
+                dayPtsMap[d] = (dayPtsMap[d] || 0) + (Number(entry.points) || 0);
+            });
+            const bestDayEntry = Object.entries(dayPtsMap).sort((a, b) => b[1] - a[1])[0];
+            let bestDayHtml = `<p class="text-xs text-slate-400 italic py-4 text-center">Nessun movimento registrato.</p>`;
+            if (bestDayEntry) {
+                bestDayHtml = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-4xl">📅</div>
+                        <div class="font-hogwarts text-xl font-black text-white">${currentLang === 'en' ? 'Day' : 'Giorno'} ${bestDayEntry[0]}</div>
+                        <div class="font-hogwarts text-2xl font-black text-amber-300 pt-1">${bestDayEntry[1] >= 0 ? '+' : ''}${bestDayEntry[1]} pt</div>
+                    </div>
+                `;
+            }
+
+            // 3. Giocatore che ha sfruttato meglio il vantaggio del prefetto
+            const prefectStats = {};
+            logs.forEach(entry => {
+                if (entry.type !== 'bonus' || !entry.playerId) return;
+                const isPrefectBonus = Boolean(entry.usedPrefect) ||
+                    (roomState.prefectsByDay && roomState.prefectsByDay[entry.day] === entry.playerId);
+                if (!isPrefectBonus) return;
+                if (!prefectStats[entry.playerId]) {
+                    prefectStats[entry.playerId] = { pts: 0, count: 0 };
+                }
+                prefectStats[entry.playerId].pts += Number(entry.points) || 0;
+                prefectStats[entry.playerId].count += 1;
+            });
+            const bestPrefectEntry = Object.entries(prefectStats).sort((a, b) => b[1].pts - a[1].pts)[0];
+            let bestPrefectHtml = `<p class="text-xs text-slate-400 italic py-4 text-center">Nessun bonus ottenuto con il Prefetto.</p>`;
+            if (bestPrefectEntry && playersMap[bestPrefectEntry[0]]) {
+                const p = playersMap[bestPrefectEntry[0]];
+                const h = HOUSES[p.house] || HOUSES.gryffindor;
+                bestPrefectHtml = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-4xl">🛡️</div>
+                        <div class="font-hogwarts text-xl font-black text-white">${h.emoji} ${p.name}</div>
+                        <div class="text-xs text-slate-300">${bestPrefectEntry[1].count} bonus con Prefetto</div>
+                        <div class="font-hogwarts text-2xl font-black text-amber-300 pt-1">${bestPrefectEntry[1].pts} pt</div>
+                    </div>
+                `;
+            }
+
+            // 4. Bonus fatto di più
+            const bonusCounts = {};
+            logs.filter(e => e.type === 'bonus').forEach(entry => {
+                const key = entry.bonusId || resolveBonusLabel(entry);
+                if (!bonusCounts[key]) {
+                    bonusCounts[key] = { label: resolveBonusLabel(entry), count: 0 };
+                }
+                bonusCounts[key].count += 1;
+            });
+            const topBonus = Object.values(bonusCounts).sort((a, b) => b.count - a.count)[0];
+            let topBonusHtml = `<p class="text-xs text-slate-400 italic py-4 text-center">Nessun bonus realizzato.</p>`;
+            if (topBonus) {
+                topBonusHtml = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="text-4xl">✨</div>
+                        <div class="font-hogwarts text-base font-extrabold text-white leading-snug">${topBonus.label}</div>
+                        <div class="font-hogwarts text-2xl font-black text-emerald-300 pt-1">${topBonus.count}x</div>
+                    </div>
+                `;
+            }
+
+            // 5. Classifica casate considerando solo i punti delle lezioni
+            const lessonTotals = { gryffindor: 0, slytherin: 0, hufflepuff: 0, ravenclaw: 0 };
+            logs.filter(e => e.type === 'lesson').forEach(entry => {
+                if (entry.house && lessonTotals.hasOwnProperty(entry.house)) {
+                    lessonTotals[entry.house] += Number(entry.points) || 0;
+                }
+            });
+            const sortedLessonHouses = Object.values(HOUSES)
+                .map(h => ({ ...h, pts: lessonTotals[h.id] || 0 }))
+                .sort((a, b) => b.pts - a.pts);
+
+            const lessonsRankingHtml = `<div class="space-y-1.5 pt-1">` + sortedLessonHouses.map((h, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-900/90 border ${h.borderClass} text-xs">
+                        <span class="font-bold text-white truncate">${medal} ${h.emoji} ${h.name[currentLang]}</span>
+                        <span class="font-hogwarts font-extrabold text-sky-300 shrink-0">${h.pts} pt</span>
+                    </div>
+                `;
+            }).join('') + `</div>`;
+
+            // 6. Bonus più realizzato da ogni casata
+            const houseTopBonusesHtml = `<div class="space-y-1.5 pt-1">` + Object.values(HOUSES).map(h => {
+                const hBonusMap = {};
+                logs.filter(e => e.type === 'bonus' && e.house === h.id).forEach(entry => {
+                    const key = entry.bonusId || resolveBonusLabel(entry);
+                    if (!hBonusMap[key]) {
+                        hBonusMap[key] = { label: resolveBonusLabel(entry), count: 0 };
+                    }
+                    hBonusMap[key].count += 1;
+                });
+                const bestHB = Object.values(hBonusMap).sort((a, b) => b.count - a.count)[0];
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border ${h.borderClass} text-xs">
+                        <div class="min-w-0">
+                            <span class="font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}:</span>
+                            <span class="text-slate-200 truncate">${bestHB ? ` ${bestHB.label}` : ' —'}</span>
+                        </div>
+                        <span class="font-hogwarts font-extrabold text-amber-300 shrink-0">${bestHB ? `${bestHB.count}x` : '0x'}</span>
+                    </div>
+                `;
+            }).join('') + `</div>`;
+
+            // 7. Classifica finale delle casate secondo i punti totali
+            const sortedFinalHouses = Object.values(HOUSES)
                 .map(h => ({ ...h, pts: houseTotals[h.id] || 0 }))
                 .sort((a, b) => b.pts - a.pts);
 
-            const winner = sortedHouses[0];
-            document.getElementById('summary-winning-house').innerHTML = `
-                <div class="text-4xl mb-1">${winner.emoji}</div>
-                <div class="font-hogwarts text-xl font-black ${winner.textClass}">${winner.name[currentLang]}</div>
-                <div class="font-hogwarts text-sm font-extrabold text-amber-200 mt-0.5">${winner.pts} ${currentLang === 'en' ? 'Points' : 'Punti Totali'}</div>
-            `;
+            const finalHousesHtml = `<div class="space-y-1.5 pt-1">` + sortedFinalHouses.map((h, idx) => {
+                const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-950/85 border ${h.borderClass} text-xs">
+                        <span class="font-bold ${h.textClass} truncate">${medal} ${h.emoji} ${h.name[currentLang]}</span>
+                        <span class="font-hogwarts text-sm font-black text-white shrink-0">${h.pts} pt</span>
+                    </div>
+                `;
+            }).join('') + `</div>`;
 
-            document.getElementById('summary-houses-breakdown').innerHTML = sortedHouses.map(h => `
-                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/80 border ${h.borderClass} text-xs">
-                    <span class="font-bold ${h.textClass}">${h.emoji} ${h.name[currentLang]}</span>
-                    <span class="font-hogwarts font-extrabold text-white">${h.pts}</span>
-                </div>
-            `).join('');
+            wrappedSlidesData = [
+                {
+                    title: 'Mago o Strega con Più Punti',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-crown text-amber-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-amber-500/25 space-y-2',
+                    html: topPlayerHtml
+                },
+                {
+                    title: 'Giorno con Più Punti Totali',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-calendar-star text-amber-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-amber-500/25 space-y-2',
+                    html: bestDayHtml
+                },
+                {
+                    title: 'Miglior Uso del Prefetto (x2)',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-shield-halved text-amber-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-amber-500/25 space-y-2',
+                    html: bestPrefectHtml
+                },
+                {
+                    title: 'Bonus Più Realizzato',
+                    titleClass: 'font-hogwarts text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-wand-magic-sparkles text-emerald-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-emerald-500/30 space-y-2',
+                    html: topBonusHtml
+                },
+                {
+                    title: 'Classifica Casate — Solo Lezioni',
+                    titleClass: 'font-hogwarts text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-book-sparkles text-sky-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-sky-500/30 space-y-2',
+                    html: lessonsRankingHtml
+                },
+                {
+                    title: 'Bonus Più Realizzato per Casata',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-star text-amber-400',
+                    cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-amber-500/25 space-y-2',
+                    html: houseTopBonusesHtml
+                },
+                {
+                    title: 'Classifica Finale Casate — Punti Totali',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    iconClass: 'fa-solid fa-trophy text-amber-400',
+                    cardClass: 'bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-yellow-700/20 rounded-2xl p-4 border border-amber-400/45 space-y-2',
+                    html: finalHousesHtml
+                }
+            ];
 
+            wrappedStep = 0;
+            renderWrappedStep();
             document.getElementById('modal-summary').classList.remove('hidden');
         }
 
