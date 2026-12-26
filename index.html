@@ -332,6 +332,25 @@
                     <div class="grid grid-cols-2 gap-2" id="house-selector-grid"></div>
                 </div>
 
+                <!-- Chiave Segreta / Recupero Account su Nuovo Dispositivo -->
+                <div class="p-3 rounded-2xl bg-slate-950/75 border border-amber-500/25 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="input-recovery-key" class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-key text-amber-400"></i>
+                            <span id="recovery-key-label">Chiave Segreta di Recupero (Opzionale)</span>
+                        </label>
+                        <button type="button" onclick="generateRecoveryPasskey()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2">
+                            <span id="recovery-gen-btn">Genera</span>
+                        </button>
+                    </div>
+                    <input type="text" id="input-recovery-key" maxlength="20" autocapitalize="characters" autocorrect="off"
+                        placeholder="Es. LUMOS-7492 o PIN..."
+                        class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-200 font-mono text-xs tracking-wider placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <p id="recovery-key-hint" class="text-[11px] text-slate-400 leading-snug">
+                        Imposta una chiave per riprendere il tuo mago/strega (e il ruolo Admin se creatore) su un nuovo dispositivo.
+                    </p>
+                </div>
+
                 <button type="submit" id="auth-submit-btn" class="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-500 to-yellow-600 text-slate-950 font-hogwarts font-black text-sm shadow-xl hover:brightness-110 active:scale-[0.98] transition mt-2">
                     <i class="fa-solid fa-hat-wizard mr-1.5"></i> <span id="auth-submit-label">Inizia la Coppa delle Case</span>
                 </button>
@@ -451,6 +470,28 @@
                 <button type="button" onclick="openSummaryModal()" class="min-h-[42px] px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500/30 to-yellow-600/30 border border-amber-400/55 text-amber-200 text-xs font-hogwarts font-extrabold hover:bg-amber-500/40 active:scale-95 transition shrink-0">
                     <i class="fa-solid fa-trophy text-amber-300 mr-1"></i><span data-i18n="endCompBtn">Termina Competizione</span>
                 </button>
+            </div>
+
+            <!-- Recupero Account su Nuovo Dispositivo -->
+            <div class="parchment-box rounded-2xl p-3 border border-amber-400/30 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-amber-400"></i>
+                        <span id="account-recovery-title">Recupero su Nuovo Dispositivo</span>
+                    </div>
+                    <span id="my-recovery-key-badge" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-slate-950/90 border border-amber-500/30 text-amber-300">—</span>
+                </div>
+                <p id="account-recovery-desc" class="text-[11px] text-slate-400 leading-snug">
+                    Sul nuovo dispositivo entra con il <strong class="text-amber-200">Codice Stanza</strong>, il tuo <strong class="text-amber-200">Nome</strong> e la tua <strong class="text-amber-200">Chiave Segreta</strong> per riottenere punti e ruolo.
+                </p>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <input type="text" id="update-recovery-key-input" maxlength="20" autocapitalize="characters" autocorrect="off"
+                        placeholder="Imposta o aggiorna chiave..."
+                        class="flex-1 px-3 py-2 rounded-xl bg-slate-950/90 border border-amber-500/30 text-amber-200 font-mono text-xs tracking-wider placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="saveMyRecoveryKey()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-200 text-xs font-bold hover:bg-amber-500/30 active:scale-95 transition shrink-0">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i><span id="save-recovery-btn-label">Salva</span>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -712,7 +753,7 @@
     </nav>
 
     <!-- =========================================================
-         MODALE RIEPILOGO FINALE (WRAPPED A PAGINE SINGOLE)
+         MODALE RIEPILOGO FINALE (PRIMA GIOCATORI, POI CASATA VINCITRICE)
     ========================================================== -->
     <div id="modal-summary" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
         <div class="parchment-box rounded-3xl max-w-md w-full p-5 sm:p-6 border-2 border-amber-400/55 gold-glow space-y-4 my-auto">
@@ -1255,11 +1296,13 @@
                 btn.disabled = true;
                 label.textContent = currentLang === 'en' ? "Casting spell..." : "Apertura portale...";
 
+                const rawRecoveryKey = (document.getElementById('input-recovery-key')?.value || '').trim().toUpperCase();
                 const playerId = 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
                 if (authMode === 'create') {
                     const compName = document.getElementById('input-comp-name').value.trim() || 'Natale a Hogwarts';
                     const roomCode = generateRoomCode();
+                    const createdKey = rawRecoveryKey || generateRecoveryPasskeyValue();
 
                     roomState = {
                         compName,
@@ -1267,14 +1310,14 @@
                         adminId: playerId,
                         daysCount: 1,
                         players: {
-                            [playerId]: { id: playerId, name: playerName, house: selectedAuthHouse }
+                            [playerId]: { id: playerId, name: playerName, house: selectedAuthHouse, recoveryKey: createdKey }
                         },
                         prefectsByDay: {},
                         logs: [],
                         dailyQuestions: {}
                     };
 
-                    session = { roomCode, playerId, isAdmin: true };
+                    session = { roomCode, playerId, isAdmin: true, recoveryKey: createdKey };
                     localStorage.setItem('hogwarts_session', JSON.stringify(session));
                     await persistRoomState();
                     enterApp();
@@ -1313,24 +1356,44 @@
                     }
 
                     roomState = normalizeRoomState(fetched);
-                    // Riutilizza giocatore esistente se ha lo stesso nome
-                    const existing = Object.values(roomState.players).find(p => p.name.toLowerCase() === playerName.toLowerCase());
+                    // Riutilizza giocatore esistente se ha lo stesso nome (o corrisponde alla chiave di recupero)
+                    const existingByName = Object.values(roomState.players).find(p => p.name.toLowerCase() === playerName.toLowerCase());
+                    const existingByKey = !existingByName && rawRecoveryKey
+                        ? Object.values(roomState.players).find(p => p.recoveryKey && p.recoveryKey.toUpperCase() === rawRecoveryKey)
+                        : null;
+                    const existing = existingByName || existingByKey;
+
+                    if (existing && existing.recoveryKey && rawRecoveryKey && existing.recoveryKey.toUpperCase() !== rawRecoveryKey) {
+                        showToast(currentLang === 'en' ? "Wrong recovery key for this wizard!" : "Chiave di recupero errata per questo giocatore!");
+                        btn.disabled = false;
+                        label.textContent = origText;
+                        return;
+                    }
+
                     const finalPlayerId = existing ? existing.id : playerId;
+                    const finalRecoveryKey = rawRecoveryKey || (existing && existing.recoveryKey) || generateRecoveryPasskeyValue();
+                    const finalHouse = existing ? (existing.house || selectedAuthHouse) : selectedAuthHouse;
 
                     roomState.players[finalPlayerId] = {
+                        ...(existing || {}),
                         id: finalPlayerId,
-                        name: playerName,
-                        house: selectedAuthHouse
+                        name: existing ? existing.name : playerName,
+                        house: finalHouse,
+                        recoveryKey: finalRecoveryKey
                     };
 
                     session = {
                         roomCode,
                         playerId: finalPlayerId,
-                        isAdmin: roomState.adminId === finalPlayerId
+                        isAdmin: roomState.adminId === finalPlayerId,
+                        recoveryKey: finalRecoveryKey
                     };
                     localStorage.setItem('hogwarts_session', JSON.stringify(session));
                     await persistRoomState();
                     enterApp();
+                    if (existing) {
+                        showToast(currentLang === 'en' ? `Account recovered: ${existing.name}!` : `Account recuperato: ${existing.name}!`);
+                    }
                 }
             } catch (err) {
                 console.error(err);
@@ -1348,6 +1411,39 @@
             currentDay = roomState.daysCount || 1;
             subscribeToRoom(session.roomCode);
             renderAll();
+        }
+
+
+        function generateRecoveryPasskeyValue() {
+            const words = ['LUMOS', 'NOX', 'ACCIO', 'EXPELLI', 'ALOHA', 'PATRONUS'];
+            const w = words[Math.floor(Math.random() * words.length)];
+            const num = Math.floor(1000 + Math.random() * 9000);
+            return `${w}-${num}`;
+        }
+
+        function generateRecoveryPasskey() {
+            const input = document.getElementById('input-recovery-key');
+            if (!input) return;
+            input.value = generateRecoveryPasskeyValue();
+            input.focus();
+        }
+
+        async function saveMyRecoveryKey() {
+            if (!roomState || !session || !session.playerId) return;
+            const me = roomState.players[session.playerId];
+            if (!me) return;
+            const input = document.getElementById('update-recovery-key-input');
+            const newKey = (input?.value || '').trim().toUpperCase();
+            if (!newKey) {
+                showToast(currentLang === 'en' ? "Enter a recovery key first!" : "Inserisci prima una chiave di recupero!");
+                return;
+            }
+            me.recoveryKey = newKey;
+            session.recoveryKey = newKey;
+            localStorage.setItem('hogwarts_session', JSON.stringify(session));
+            await persistRoomState();
+            renderAll();
+            showToast(currentLang === 'en' ? `Recovery key saved: ${newKey}` : `Chiave di recupero salvata: ${newKey}`);
         }
 
         function leaveRoom() {
@@ -1617,7 +1713,7 @@
                 `;
             }).join('');
 
-            // Tessera giocatore corrente
+            // Tessera giocatore corrente + Chiave di Recupero
             const me = roomState.players[session.playerId];
             if (me) {
                 const myHouse = HOUSES[me.house] || HOUSES.gryffindor;
@@ -1626,6 +1722,16 @@
                 iconBox.textContent = myHouse.emoji;
                 document.getElementById('me-name-display').textContent = `${me.name} • ${myHouse.name[currentLang]}`;
                 document.getElementById('me-points-display').textContent = `${playerTotals[me.id] || 0} pt`;
+
+                const keyBadge = document.getElementById('my-recovery-key-badge');
+                const keyInput = document.getElementById('update-recovery-key-input');
+                const activeKey = me.recoveryKey || (session && session.recoveryKey) || '';
+                if (keyBadge) {
+                    keyBadge.textContent = activeKey ? `🔑 ${activeKey}` : '—';
+                }
+                if (keyInput && document.activeElement !== keyInput && activeKey) {
+                    keyInput.value = activeKey;
+                }
             }
         }
 
@@ -2444,21 +2550,21 @@
                 },
                 {
                     title: 'Classifica Casate — Solo Lezioni',
-                    titleClass: 'font-hogwarts text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    titleClass: 'font-hogwarts text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5',
                     iconClass: 'fa-solid fa-book-sparkles text-sky-400',
                     cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-sky-500/30 space-y-2',
                     html: lessonsRankingHtml
                 },
                 {
                     title: 'Bonus Più Realizzato per Casata',
-                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5',
                     iconClass: 'fa-solid fa-star text-amber-400',
                     cardClass: 'bg-slate-950/80 rounded-2xl p-4 border border-amber-500/25 space-y-2',
                     html: houseTopBonusesHtml
                 },
                 {
                     title: 'Classifica Finale Casate — Punti Totali',
-                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center justify-center gap-1.5',
+                    titleClass: 'font-hogwarts text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5',
                     iconClass: 'fa-solid fa-trophy text-amber-400',
                     cardClass: 'bg-gradient-to-br from-amber-500/20 via-slate-950/90 to-yellow-700/20 rounded-2xl p-4 border border-amber-400/45 space-y-2',
                     html: finalHousesHtml
